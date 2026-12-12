@@ -604,6 +604,12 @@ main{
 .du-conn{border-color:var(--acc)!important;color:var(--acc)!important;background:var(--acc-dim);font-weight:700;}
 .du-conn.on{border-color:var(--line)!important;color:var(--tx2)!important;background:none;font-weight:500;}
 .du-batt{position:absolute;top:8px;right:12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);}
+#duLR{flex-shrink:0;background:var(--bg1);border-top:1px solid var(--line);padding:6px 10px 2px;}
+#duLR canvas{display:block;width:100%;height:150px;}
+.lr-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 6px;vertical-align:middle;}
+@media(max-height:700px){ #duLR canvas{height:110px;} }
+#dualOverlay.lr .du-peak{font-size:min(17vw,24vh);}
+@media(max-width:640px) and (orientation:portrait){ #dualOverlay.lr .du-main{grid-template-columns:1fr 1fr;grid-template-rows:1fr;} #dualOverlay.lr .du-peak{font-size:min(22vw,12vh);} #dualOverlay.lr .du-btns button{padding:4px 8px;font-size:13px;} #duLR canvas{height:120px;} }
 #duDiff{flex-shrink:0;display:flex;align-items:baseline;justify-content:center;gap:12px;padding:10px 14px;background:var(--bg2);border-top:1px solid var(--line);flex-wrap:wrap;}
 #duDiff small{font-size:13px;color:var(--tx3);}
 #duDiff b{font-family:'Bebas Neue',sans-serif;font-size:40px;font-weight:400;color:var(--acc);line-height:1;}
@@ -680,7 +686,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.12-dev · USB / BLE</div>
+  <div class="ver">v2.13-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -957,6 +963,7 @@ main{
       </div>
     </div>
   </div>
+  <div id="duLR" style="display:none"><canvas id="duLRc"></canvas></div>
   <div id="duDiff" style="display:none"></div>
 </div>
 
@@ -2525,6 +2532,8 @@ function renderHistory() {
     </div>`;
   if (histTab === 'graph') {
     html += `
+      ${histData.some((r) => r.side) ? `<div class="h-chart"><h3>좌우 비교</h3><p><i class="lr-dot" style="background:${LR_COL.l}"></i>왼쪽 <i class="lr-dot" style="background:${LR_COL.r}"></i>오른쪽 · 세트 평균 속도(m/s)입니다. 막대 위 숫자는 빠른 쪽과 차이(%)이고, 10% 이상이면 주황색으로 표시됩니다.</p>
+        <canvas id="hcLR"></canvas></div>` : ''}
       <div class="h-chart"><h3>세트별 속도 변화</h3><p>왼쪽이 오래된 세트, 오른쪽이 최근 세트입니다. 점 위의 숫자는 무게(kg)이고, L·R 은 좌우 비교로 잰 세트입니다.</p>
         <canvas id="hcTrend"></canvas>
         <div class="h-legend"><span><i style="background:var(--acc)"></i>세트 최고 속도</span><span><i style="background:var(--tx3)"></i>세트 평균 속도</span></div></div>
@@ -2575,7 +2584,42 @@ function hcAxisY(k, pad, maxV) {
     g.fillStyle = c.tx3; g.fillText(v.toFixed(step < 0.5 ? 2 : 1), pad.l - 6, y);
   }
 }
+// 좌우 묶음 막대: groups = [{l, r, label}] (l·r 중 하나는 null 일 수 있음)
+const LR_COL = { l: '#c8ff00', r: '#3aa0ff' };
+function drawLRBars(cv, groups, compact) {
+  const k = hcSetup(cv), { g, W, H, c } = k, pad = compact ? { l: 34, r: 8, t: 16, b: 18 } : { l: 40, r: 14, t: 26, b: 40 };
+  const vals = []; groups.forEach((x) => { if (x.l !== null) vals.push(x.l); if (x.r !== null) vals.push(x.r); });
+  const maxV = Math.max(0.5, Math.max.apply(null, vals.concat([0])) * 1.2);
+  hcAxisY(k, pad, maxV);
+  const n = groups.length, cw = W - pad.l - pad.r, ch = H - pad.t - pad.b, gw = cw / Math.max(n, compact ? 6 : 4);
+  const bw = Math.min(compact ? 22 : 34, gw * 0.36), Y = (v) => pad.t + ch * (1 - v / maxV);
+  groups.forEach((x, i) => {
+    const cx = pad.l + gw * (i + 0.5);
+    [['l', -1], ['r', 1]].forEach(([key, d]) => {
+      if (x[key] === null) return;
+      const bx = d < 0 ? cx - bw - 1.5 : cx + 1.5, y = Y(x[key]);
+      g.fillStyle = LR_COL[key]; g.fillRect(bx, y, bw, pad.t + ch - y);
+      if (gw > 56) { g.fillStyle = c.tx2; g.font = '10px JetBrains Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(x[key].toFixed(2), bx + bw / 2, y - 2); }
+    });
+    g.textAlign = 'center';
+    if (x.l !== null && x.r !== null) {
+      const a = (x.l - x.r) / Math.max(x.l, x.r) * 100, t = Math.abs(a) < 0.5 ? '같음' : (a > 0 ? 'L +' : 'R +') + Math.abs(a).toFixed(0) + '%';
+      g.fillStyle = Math.abs(a) >= 10 ? '#ff7a59' : c.tx1; g.font = '600 11px Inter, sans-serif'; g.textBaseline = 'bottom';
+      g.fillText(t, cx, Math.min(Y(x.l), Y(x.r)) - (gw > 56 ? 15 : 3));
+    }
+    g.fillStyle = c.tx3; g.font = '11px Inter, sans-serif'; g.textBaseline = 'top';
+    String(x.label).split('\n').forEach((ln, j) => g.fillText(ln, cx, pad.t + ch + 4 + j * 13));
+  });
+}
+// 지난 기록에서 같은 시각에 저장된 L·R 세트를 한 쌍으로 묶는다 (오래된 것부터)
+function histLRPairs() {
+  const m = new Map();
+  for (const r of histData) { if (!r.side) continue; const o = m.get(r.created_at) || { t: r.created_at, w: r.weight_kg, l: null, r: null }; o[r.side === 'L' ? 'l' : 'r'] = r.avg; m.set(r.created_at, o); }
+  return Array.from(m.values()).sort((a, b) => a.t - b.t);
+}
 function drawHistCharts() {
+  const lrc = $id('hcLR');
+  if (lrc) drawLRBars(lrc, histLRPairs().slice(-12).map((x) => ({ l: x.l, r: x.r, label: dayOf(x.t).slice(5) + '\n' + (x.w === null ? '' : x.w + ' kg') })));
   const tr = $id('hcTrend'), ld = $id('hcLoad');
   if (!tr || !ld || !histData.length) return;
   const recs = histData.slice().reverse();          // 오래된 것부터
@@ -2815,8 +2859,14 @@ function renderDual() {
   $id('duSave').classList.toggle('has', n > 0);
   // 좌우 차이
   const box = $id('duDiff');
+  $id('duLR').style.display = dual.mode === 'lr' ? '' : 'none';
   if (dual.mode !== 'lr') { box.style.display = 'none'; return; }
   box.style.display = '';
+  { // rep 별 좌우 막대 (최근 10회)
+    const L = dual.done ? (dSlot(0).shown || []) : dSlot(0).reps, R = dual.done ? (dSlot(1).shown || []) : dSlot(1).reps, gs = [];
+    for (let j = 0; j < Math.max(L.length, R.length); j++) gs.push({ l: j < L.length ? L[j] : null, r: j < R.length ? R[j] : null, label: (j + 1) + '회' });
+    try { drawLRBars($id('duLRc'), gs.slice(-10), true); } catch(e) {}
+  }
   const pairs = dual.done ? (dual.shownPairs || []) : dual.pairs;
   if (!pairs.length) { box.innerHTML = '<small>좌우 차이</small><b>—</b><span>양쪽이 같이 측정되면 표시됩니다</span>'; return; }
   const p = pairs[pairs.length - 1], asym = (x) => (x.l - x.r) / Math.max(x.l, x.r) * 100;
