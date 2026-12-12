@@ -564,6 +564,64 @@ main{
   .pick-item .pk{font-size:18px;min-height:72px;padding:12px 14px;}
 }
 
+/* 장비 2대 — 설정 */
+.ds-mode{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:640px;margin:0 auto 10px;}
+.ds-mode button{flex:1;min-height:64px;font-size:19px;font-weight:700;border:none;border-radius:0;background:var(--bg1);color:var(--tx2);}
+.ds-mode button.sel{background:var(--acc)!important;color:#0a0a00!important;}
+.ds-slots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+.ds-slots.one{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto;}
+.ds-card{background:var(--bg1);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.ds-title{font-size:15px;font-weight:700;color:var(--acc);}
+.ds-sel{background:var(--bg0);border:1px solid var(--line);border-radius:10px;color:var(--tx1);font-family:inherit;font-size:21px;font-weight:600;height:64px;padding:0 14px;width:100%;}
+.ds-wt{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;gap:6px;align-items:stretch;}
+.ds-wt button{min-height:58px;font-size:17px;font-weight:700;padding:0;border-radius:10px;}
+.ds-wv{display:flex;align-items:baseline;justify-content:center;gap:4px;border-bottom:2px solid var(--line);}
+.ds-wv input{background:none!important;border:none!important;box-shadow:none!important;height:auto!important;padding:0!important;width:100%;text-align:center;
+  font-family:'Bebas Neue',sans-serif!important;font-size:46px!important;color:var(--acc);-moz-appearance:textfield;}
+.ds-wv input::-webkit-outer-spin-button,.ds-wv input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ds-wv span{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--tx3);}
+@media(max-width:640px){ .ds-slots{grid-template-columns:1fr;} .ds-mode button{font-size:16px;} }
+
+/* 장비 2대 — 측정 */
+#dualOverlay{z-index:590;}
+.du-head{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);}
+.du-head .ttl{flex:1;min-width:0;font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.du-head button{min-height:52px;font-size:15px;padding:6px 16px;border-radius:10px;}
+.du-head .sb-save{flex-direction:column;display:flex;align-items:center;justify-content:center;min-width:170px;font-size:17px;font-weight:700;line-height:1.15;}
+.du-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-soft);}
+.du-panel{background:var(--bg0);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;min-width:0;min-height:0;position:relative;overflow:hidden;}
+.du-panel.off .du-peak{color:var(--tx3);text-shadow:none;}
+.du-name{font-size:clamp(20px,3.4vw,34px);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.du-wt{font-size:15px;color:var(--tx2);margin-top:2px;}
+.du-peak{font-family:'Bebas Neue',sans-serif;font-size:min(21vw,34vh);line-height:.95;color:var(--acc);text-shadow:0 0 56px var(--acc-glow);}
+.du-peak.flash{animation:flash .35s ease;}
+.du-unit{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tx3);letter-spacing:2px;}
+.du-cur{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--tx2);margin-top:8px;}
+.du-cnt{font-size:19px;font-weight:700;margin-top:6px;}
+.du-reps{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tx3);margin-top:4px;text-align:center;min-height:18px;}
+.du-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center;}
+.du-btns button{min-height:52px;font-size:15px;padding:6px 16px;border-radius:10px;}
+.du-conn{border-color:var(--acc)!important;color:var(--acc)!important;background:var(--acc-dim);font-weight:700;}
+.du-conn.on{border-color:var(--line)!important;color:var(--tx2)!important;background:none;font-weight:500;}
+.du-batt{position:absolute;top:8px;right:12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);}
+#duDiff{flex-shrink:0;display:flex;align-items:baseline;justify-content:center;gap:12px;padding:10px 14px;background:var(--bg2);border-top:1px solid var(--line);flex-wrap:wrap;}
+#duDiff small{font-size:13px;color:var(--tx3);}
+#duDiff b{font-family:'Bebas Neue',sans-serif;font-size:40px;font-weight:400;color:var(--acc);line-height:1;}
+#duDiff span{font-size:15px;color:var(--tx2);}
+@media(max-width:640px) and (orientation:portrait){
+  .du-main{grid-template-columns:1fr;grid-template-rows:1fr 1fr;}
+  .du-peak{font-size:min(30vw,12vh);}
+  .du-unit{display:none;} .du-panel{padding:6px;} .du-cur{margin-top:2px;} .du-cnt{margin-top:2px;font-size:17px;} .du-reps{margin-top:2px;}
+  .du-btns{margin-top:6px;gap:6px;} .du-btns button{min-height:44px;padding:4px 12px;font-size:14px;}
+  .du-head{flex-wrap:wrap;gap:6px;} .du-head .ttl{flex-basis:100%;font-size:15px;}
+  .du-head .sb-save{flex:1 1 100%;min-width:0;flex-direction:row;gap:10px;min-height:46px;}
+  .du-head button{flex:1;min-height:42px;padding:4px 8px;font-size:14px;}
+}
+@media(max-height:520px){
+  .du-head button,.du-btns button{min-height:38px;} .du-head .sb-save{flex-direction:row;gap:8px;}
+  .du-peak{font-size:min(17vw,36vh);} .du-btns{margin-top:4px;} .du-cur,.du-reps{margin-top:2px;}
+}
+
 /* ═══════════ TOAST ═══════════ */
 #noser{
   display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
@@ -622,7 +680,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.11-dev · USB / BLE</div>
+  <div class="ver">v2.12-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -833,6 +891,7 @@ main{
   <div class="ov-foot" id="sessFoot">
     <button id="sessBack" onclick="sessGoBack()" style="display:none"></button>
     <button id="sessLogout" onclick="doLogout()" style="display:none">로그아웃</button>
+    <button id="sessDual" onclick="openDualSetup()" style="display:none">장비 2대로 측정</button>
     <button class="ghost" id="sessSkip" onclick="skipSession()">기록 없이 측정만 하기</button>
     <button class="ghost" id="sessCancel" onclick="closeSession()" style="display:none">취소</button>
   </div>
@@ -843,6 +902,62 @@ main{
   <div class="conn-head"><h2>Records</h2><p id="histSub"></p></div>
   <div class="ov-body" id="histBody"></div>
   <div class="ov-foot"><button onclick="closeHistory()" style="min-width:160px">닫기</button></div>
+</div>
+
+<!-- 장비 2대: 설정 -->
+<div class="ov" id="dualSetup">
+  <div class="conn-head"><h2>Dual</h2><p id="dsSub"></p></div>
+  <div class="ov-body center"><div>
+    <div class="ds-mode"><button id="dsPair" onclick="setDualMode('pair')">선수 두 명</button><button id="dsLR" onclick="setDualMode('lr')">한 선수 좌우 비교</button></div>
+    <div class="ov-sub" id="dsHelp"></div>
+    <div id="dsSlots" class="ds-slots"></div>
+    <div class="ov-err" id="dsErr"></div>
+    <div class="wt-go"><button class="btn-xl btn-main" onclick="dualStart()">측정 시작</button></div>
+  </div></div>
+  <div class="ov-foot"><button onclick="dualBackToSingle()">← 장비 1대로 측정</button></div>
+</div>
+
+<!-- 장비 2대: 측정 -->
+<div class="ov" id="dualOverlay">
+  <div class="du-head">
+    <div class="ttl" id="duTitle"></div>
+    <button class="sb-save" id="duSave" onclick="dualSave()"></button>
+    <button onclick="dualChange()">선수 · 무게 바꾸기</button>
+    <button class="ghost" onclick="dualExit()">2대 측정 끝내기</button>
+  </div>
+  <div class="du-main">
+    <div class="du-panel off" id="duPanel0">
+      <div class="du-batt" id="duBatt0"></div>
+      <div class="du-name" id="duName0"></div>
+      <div class="du-wt" id="duWt0"></div>
+      <div class="du-peak" id="duPeak0">0.00</div>
+      <div class="du-unit">m/s</div>
+      <div class="du-cur" id="duCur0">연결 안 됨</div>
+      <div class="du-cnt" id="duCnt0">0회</div>
+      <div class="du-reps" id="duReps0"></div>
+      <div class="du-btns">
+        <button class="du-conn" id="duConn0" onclick="dualConnect(0)">1번 장비 연결</button>
+        <button onclick="dualZero(0)">Zero</button>
+        <button onclick="dualHistory(0)">지난 기록</button>
+      </div>
+    </div>
+    <div class="du-panel off" id="duPanel1">
+      <div class="du-batt" id="duBatt1"></div>
+      <div class="du-name" id="duName1"></div>
+      <div class="du-wt" id="duWt1"></div>
+      <div class="du-peak" id="duPeak1">0.00</div>
+      <div class="du-unit">m/s</div>
+      <div class="du-cur" id="duCur1">연결 안 됨</div>
+      <div class="du-cnt" id="duCnt1">0회</div>
+      <div class="du-reps" id="duReps1"></div>
+      <div class="du-btns">
+        <button class="du-conn" id="duConn1" onclick="dualConnect(1)">2번 장비 연결</button>
+        <button onclick="dualZero(1)">Zero</button>
+        <button onclick="dualHistory(1)">지난 기록</button>
+      </div>
+    </div>
+  </div>
+  <div id="duDiff" style="display:none"></div>
 </div>
 
 <div id="noser">
@@ -1177,6 +1292,8 @@ const repHist = [];
 const MAX_BARS = 20;
 
 function addBar(vel) {
+  if (setDone) { setDone = false; repHist.length = 0; repCnt = 0; sessBest = null; sessSum = 0; sessN = 0; }   // 자동 저장된 세트 뒤의 첫 rep → 새 세트
+  armAutoSave();
   if (!setReps.length) setMode0 = showMode === 1 ? 'peak' : 'mean';
   setReps.push(vel);
   updSessBar();
@@ -1512,6 +1629,7 @@ function zeroLen() {
 
 // 연결은 그대로 두고 rep 카운트·세션 통계·차트만 비운다. 세트 사이에 쓴다.
 function newSet() {
+  setDone = false; clearTimeout(autoTimer);
   saveSet();               // 이번 세트를 기록에 저장 (로그인 + 종목·선수 선택 시)
   repHist.length = 0; repCnt = 0;
   sessBest = null; sessSum = 0; sessN = 0; lastPeak = null;
@@ -2196,7 +2314,9 @@ function updSessBar() {
   if (!ready) return;
   $id('sbWho').innerHTML  = `<small>${esc(sel.exercise.name)} · 선수 바꾸기</small><span>${esc(sel.athlete.name)}</span>`;
   $id('sbWt').innerHTML   = `<small>무게 바꾸기</small><span>${esc(fmtKg(curWeight))}</span>`;
-  $id('sbSave').innerHTML = `<small>세트 저장 · 다음 세트</small><span>${setReps.length}회</span>`;
+  $id('sbSave').innerHTML = setDone ? `<small>자동 저장됨 · 다음 세트 시작하면 됩니다</small><span>저장됨 ✓</span>`
+    : setReps.length ? `<small>${AUTO_SAVE_S}초 쉬면 자동 저장 · 지금 저장</small><span>${setReps.length}회</span>`
+    : `<small>세트는 자동 저장됩니다</small><span>0회</span>`;
   $id('sbSave').classList.toggle('has', setReps.length > 0);
 }
 
@@ -2217,6 +2337,7 @@ function sessStep(step) {
   back.textContent = step === 'athlete' ? '← 종목 바꾸기' : '← 선수 바꾸기';
   $id('sessLogout').style.display = (step === 'exercise' || step === 'athlete') ? '' : 'none';
   $id('sessSkip').style.display   = (step === 'exercise' || step === 'athlete') ? '' : 'none';
+  $id('sessDual').style.display   = step === 'athlete' ? '' : 'none';
   $id('sessCancel').style.display = (step === 'weight' && weightOnly) ? '' : 'none';
   if (step === 'exercise') loadExercises();
   if (step === 'athlete')  loadAthletes();
@@ -2364,6 +2485,17 @@ function queueSet(reps) {
            mode: setMode0, reps, client_ts: Math.floor(Date.now() / 1000), user_id: acct.user && acct.user.id });
   LS.set('vt_queue', q);
 }
+// 마지막 rep 뒤 AUTO_SAVE_S 초 동안 rep 이 없으면 세트가 끝난 것으로 보고 저장한다.
+// 화면의 결과는 그대로 두고, 다음 rep 이 나오면 그때 새 세트로 비운다.
+const AUTO_SAVE_S = 20;
+let autoTimer = null, setDone = false;
+function armAutoSave() {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => {
+    if (!setReps.length || !sessReady()) return;
+    setDone = true; saveSet();
+  }, AUTO_SAVE_S * 1000);
+}
 function saveSet() {
   if (!setReps.length) return;
   const reps = setReps.slice(); setReps = [];
@@ -2404,14 +2536,14 @@ const dayOf  = (ts) => { const d = new Date(ts * 1000); return `${d.getFullYear(
 const timeOf = (ts) => { const d = new Date(ts * 1000); return `${z2(d.getHours())}:${z2(d.getMinutes())}`; };
 const lossOf = (reps) => { const mx = Math.max.apply(null, reps); return mx > 0 ? (mx - reps[reps.length - 1]) / mx * 100 : 0; };
 
-async function openHistory() {
-  if (!sessReady()) return openSession();
+async function openHistory(athlete, exercise) {
+  if (!athlete || !exercise) { if (!sessReady()) return openSession(); athlete = sel.athlete; exercise = sel.exercise; }
   $id('histOverlay').classList.add('show');
-  $id('histSub').textContent = sel.athlete.name + ' · ' + sel.exercise.name;
+  $id('histSub').textContent = athlete.name + ' · ' + exercise.name;
   $id('histBody').innerHTML = '<div class="hist-empty">불러오는 중…</div>';
   try {
     await flushQueue();
-    const d = await api(`/records?athlete=${sel.athlete.id}&exercise=${sel.exercise.id}`);
+    const d = await api(`/records?athlete=${athlete.id}&exercise=${exercise.id}`);
     histData = d.records;                      // 최신이 먼저
     renderHistory();
   } catch(e) { $id('histBody').innerHTML = `<div class="hist-empty">${esc(e.message)}</div>`; }
@@ -2441,7 +2573,7 @@ function renderHistory() {
     </div>`;
   if (histTab === 'graph') {
     html += `
-      <div class="h-chart"><h3>세트별 속도 변화</h3><p>왼쪽이 오래된 세트, 오른쪽이 최근 세트입니다. 점 위의 숫자는 무게(kg)입니다.</p>
+      <div class="h-chart"><h3>세트별 속도 변화</h3><p>왼쪽이 오래된 세트, 오른쪽이 최근 세트입니다. 점 위의 숫자는 무게(kg)이고, L·R 은 좌우 비교로 잰 세트입니다.</p>
         <canvas id="hcTrend"></canvas>
         <div class="h-legend"><span><i style="background:var(--acc)"></i>세트 최고 속도</span><span><i style="background:var(--tx3)"></i>세트 평균 속도</span></div></div>
       <div class="h-chart"><h3>무게별 속도</h3><p>무게가 올라갈수록 속도가 얼마나 떨어지는지 보여 줍니다. 점 하나가 세트 하나입니다.</p>
@@ -2449,17 +2581,18 @@ function renderHistory() {
         <div class="h-legend"><span><i style="background:var(--acc)"></i>세트 최고 속도</span><span><i style="background:var(--tx2)"></i>추세선</span></div></div>`;
   } else {
     let rows = '', lastDay = '';
+    const hasSide = histData.some((r) => r.side), sideTxt = (r) => r.side === 'L' ? '왼쪽' : r.side === 'R' ? '오른쪽' : '';
     for (const r of histData) {
       const day = dayOf(r.created_at);
-      if (day !== lastDay) { rows += `<tr class="day"><td colspan="8">${day}</td></tr>`; lastDay = day; }
+      if (day !== lastDay) { rows += `<tr class="day"><td colspan="9">${day}</td></tr>`; lastDay = day; }
       rows += `<tr>
-        <td>${timeOf(r.created_at)}</td><td>${r.weight_kg === null ? '—' : r.weight_kg + ' kg'}</td><td>${r.rep_count}회</td>
+        <td>${timeOf(r.created_at)}</td>${hasSide ? `<td class="l">${sideTxt(r)}</td>` : ''}<td>${r.weight_kg === null ? '—' : r.weight_kg + ' kg'}</td><td>${r.rep_count}회</td>
         <td class="best">${r.best.toFixed(2)}</td><td>${r.avg.toFixed(2)}</td><td>${lossOf(r.reps).toFixed(0)}%</td>
         <td class="reps l">${r.reps.map((v) => v.toFixed(2)).join('  ')}</td>
         <td><button class="h-del" data-id="${r.id}">삭제</button></td></tr>`;
     }
     html += `<div class="h-tblwrap"><table class="h-tbl"><thead><tr>
-      <th>시각</th><th>무게</th><th>횟수</th><th>최고 m/s</th><th>평균 m/s</th><th>속도 저하</th><th class="l">반복별 속도 (m/s)</th><th></th></tr></thead>
+      <th>시각</th>${hasSide ? '<th class="l">좌우</th>' : ''}<th>무게</th><th>횟수</th><th>최고 m/s</th><th>평균 m/s</th><th>속도 저하</th><th class="l">반복별 속도 (m/s)</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div>
       <div class="ov-sub" style="margin-top:10px">속도 저하 = 세트에서 가장 빨랐던 반복 대비 마지막 반복이 느려진 비율 · 표시 방식(${histData[0].mode === 'mean' ? 'mean' : 'peak'})은 저장할 때의 설정입니다</div>`;
   }
@@ -2510,7 +2643,7 @@ function drawHistCharts() {
       g.fillStyle = c.tx3; g.beginPath(); g.arc(X(i), Y(r.avg), 2.5, 0, 6.3); g.fill();
       g.fillStyle = c.acc; g.beginPath(); g.arc(X(i), Y(r.best), 4.5, 0, 6.3); g.fill();
       if (r.weight_kg !== null && (n <= 16 || i % Math.ceil(n / 16) === 0)) {
-        g.fillStyle = c.tx1; g.font = '11px Inter, sans-serif'; g.textBaseline = 'bottom'; g.fillText(String(r.weight_kg), X(i), Y(r.best) - 7);
+        g.fillStyle = c.tx1; g.font = '11px Inter, sans-serif'; g.textBaseline = 'bottom'; g.fillText(String(r.weight_kg) + (r.side ? ' ' + r.side : ''), X(i), Y(r.best) - 7);
       }
       const day = dayOf(r.created_at).slice(5);
       if (day !== lastDay && X(i) - lastLabelX > 38) {      // 날짜가 바뀌는 곳에만 x축 라벨
@@ -2555,6 +2688,342 @@ window.addEventListener('resize', () => { if ($id('histOverlay').classList.conta
 { const m = LS.get('vt_wts', {}); if (wtKey() in m) curWeight = m[wtKey()]; }
 updSessBar();
 if (acct.token) api('/me').then(() => flushQueue()).catch(() => {});
+
+// ════════════════════════════════
+//  DUAL — 장비 2대 동시 측정
+//   'pair' : 선수 두 명을 나란히 (기록은 각 선수에게)
+//   'lr'   : 선수 한 명의 좌우 비교 (1번 = 왼쪽, 2번 = 오른쪽. 기록은 그 선수에게 L / R 로)
+//  한 대짜리 측정 경로(위의 전역 상태)는 건드리지 않고, 장비마다 독립된 감지기를 둔다.
+// ════════════════════════════════
+
+// 장비 한 대의 rep 감지기 — mode1() · repPeak() · 바운스 필터와 같은 규칙
+class RepDetector {
+  constructor() { this.reset(); }
+  reset() {
+    this.lenInit = null; this.len = 0; this.cur = 0;
+    this.inLift = false; this.savT = 0; this.descN = 0; this.ascN = 0;
+    this.repV = [0]; this.repL = [0]; this.repStartLen = 0;
+    this.lastPeakTime = null; this.romHist = []; this.romSmall = []; this.ignoredAt = 0;
+  }
+  zero() { this.lenInit = null; this.inLift = false; this.descN = 0; this.ascN = 0; this.repV = [0]; this.repL = [0]; }
+  newSet() { this.romHist = []; this.romSmall = []; this.lastPeakTime = null; this.inLift = false; }
+  _romRef() { if (!this.romHist.length) return 0; const a = this.romHist.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; }
+  _peak() {
+    const v = this.repV.length > 1 ? this.repV.slice(1) : this.repV;
+    const hw = v.length >= CFG.PEAK_FULL_N ? CFG.PEAK_HW : v.length >= CFG.PEAK_MID_N ? 1 : 0;
+    const mv = v.indexOf(Math.max.apply(null, v));
+    const w = v.slice(Math.max(0, mv - hw), Math.min(v.length, mv + hw + 1));
+    return w.reduce((a, b) => a + b, 0) / w.length;
+  }
+  _mean() {
+    const ml = this.repL.indexOf(Math.max.apply(null, this.repL));
+    const s = this.repV.slice(0, ml);
+    return s.length ? s.reduce((a, b) => a + b, 0) / s.length : 0;
+  }
+  // 펌웨어 한 줄(V:속도,길이)을 넣는다. rep 이 확정되면 그 속도(m/s)를, 아니면 null 을 돌려준다.
+  feed(vsRaw, lenRaw, now) {
+    const vs = vsRaw * CFG.LEN_GAIN, lenA = lenRaw * CFG.LEN_GAIN;
+    if (this.lenInit === null) this.lenInit = lenA;
+    const len = lenA - this.lenInit, vel = Math.max(vs, 0);
+    this.len = len;
+    if (this.lastPeakTime !== null && now - this.lastPeakTime < CFG.BOUNCE_COOLDOWN) {      // 피크 뒤 잠금
+      this.inLift = false; this.descN = 0; this.ascN = 0; this.repV = [0]; this.repL = [0]; this.cur = 0;
+      return null;
+    }
+    this.cur = vel;
+    if (!this.inLift) {
+      if (vs > 0) this.ascN++; else this.ascN = 0;
+      if (vs >= CFG.ASC_FAST || this.ascN >= CFG.ASC_N) {
+        this.inLift = true; this.savT = now; this.repStartLen = len; this.descN = 0; this.ascN = 0;
+        this.repV = [0, vel]; this.repL = [0, len];
+      }
+      return null;
+    }
+    this.repV.push(vel); this.repL.push(len);
+    if (vs < 0) this.descN++; else this.descN = 0;
+    if (!(vs <= -CFG.DESC_FAST || this.descN >= CFG.DESC_N)) return null;
+    // 최고점 도달
+    let out = null;
+    const rise = Math.max.apply(null, this.repL) - this.repStartLen;
+    const need = Math.max(CFG.MIN_LIFT, this._romRef() * CFG.ROM_RATIO);
+    if (rise >= need && now - this.savT >= CFG.MIN_REP_TIME) {
+      this.romHist.push(rise); if (this.romHist.length > CFG.ROM_HIST) this.romHist.shift(); this.romSmall = [];
+      const val = (showMode === 1 ? this._peak() : this._mean()) * CFG.CALIB_GAIN;
+      if (val >= CFG.MIN_PEAK_VEL) { this.lastPeakTime = now; out = val; }
+    } else if (rise >= CFG.MIN_LIFT) {                                                   // 바운스로 보고 무시
+      this.romSmall.push(rise); this.ignoredAt = now;
+      if (this.romSmall.length >= CFG.ROM_RELEARN_N) {
+        if (Math.max.apply(null, this.romSmall) <= Math.min.apply(null, this.romSmall) * 1.5) this.romHist = this.romSmall.slice();
+        this.romSmall = [];
+      }
+    }
+    this.inLift = false; this.descN = 0; this.ascN = 0; this.repV = [0]; this.repL = [0];
+    return out;
+  }
+}
+
+const dual = {
+  mode: LS.get('vt_dual_mode', 'pair'), exercise: null, athletes: [],
+  slots: [0, 1].map((i) => ({ i, athlete: null, weight: null, det: new RepDetector(), reps: [], repT: [], last: null,
+                              device: null, ch: null, buf: '', connected: false, busy: false, batt: null, userStop: false })),
+  active: false, pending: [], speakTimer: null, pairs: [],
+};
+const dSlot = (i) => dual.slots[i];
+const dName = (i) => dual.mode === 'lr' ? (i === 0 ? '왼쪽' : '오른쪽') : (dSlot(i).athlete ? dSlot(i).athlete.name : (i + 1) + '번');
+
+// ── 설정 화면 ──
+async function openDualSetup() {
+  if (!acct.token) return openSession();
+  saveSet();
+  dual.exercise = pendingEx || sel.exercise;
+  if (!dual.exercise) return sessStep('exercise');
+  closeSession();
+  $id('dualSetup').classList.add('show');
+  $id('dsErr').textContent = '';
+  try { dual.athletes = (await api('/athletes')).athletes; }
+  catch(e) { dual.athletes = []; $id('dsErr').textContent = e.message; }
+  if (!dSlot(0).athlete && sel.athlete) { dSlot(0).athlete = sel.athlete; dSlot(0).weight = curWeight; }
+  for (const s of dual.slots) if (s.athlete && !dual.athletes.some((a) => a.id === s.athlete.id)) s.athlete = null;
+  renderDualSetup();
+}
+function closeDualSetup() { $id('dualSetup').classList.remove('show'); }
+function setDualMode(m) { dual.mode = m; LS.set('vt_dual_mode', m); renderDualSetup(); }
+function dualBackToSingle() { closeDualSetup(); openSession(); }
+function renderDualSetup() {
+  $id('dsSub').textContent = dual.exercise.name + ' · 장비 2대로 측정';
+  $id('dsPair').classList.toggle('sel', dual.mode === 'pair');
+  $id('dsLR').classList.toggle('sel', dual.mode === 'lr');
+  $id('dsHelp').textContent = dual.mode === 'pair'
+    ? '두 선수를 나란히 측정합니다. 기록은 각 선수 이름으로 따로 저장됩니다.'
+    : '한 선수에게 장비 두 대를 달아 좌우를 비교합니다. 1번 장비가 왼쪽, 2번 장비가 오른쪽입니다.';
+  const opts = (cur) => '<option value="">선수 선택</option>' + dual.athletes.map((a) =>
+    `<option value="${a.id}"${cur && cur.id === a.id ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+  const card = (i, title) => `
+    <div class="ds-card">
+      <div class="ds-title">${title}</div>
+      <select class="ds-sel" onchange="dualPickAthlete(${i}, this.value)">${opts(dSlot(i).athlete)}</select>
+      <div class="ds-wt">
+        <button onclick="dualWt(${i}, -5)">−5</button><button onclick="dualWt(${i}, -2.5)">−2.5</button>
+        <div class="ds-wv"><input type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="0" value="${dSlot(i).weight === null ? '' : dSlot(i).weight}" onchange="dualWtSet(${i}, this.value)" aria-label="무게"><span>kg</span></div>
+        <button onclick="dualWt(${i}, 2.5)">+2.5</button><button onclick="dualWt(${i}, 5)">+5</button>
+      </div>
+    </div>`;
+  $id('dsSlots').className = 'ds-slots' + (dual.mode === 'lr' ? ' one' : '');
+  $id('dsSlots').innerHTML = dual.mode === 'pair' ? card(0, '1번 장비') + card(1, '2번 장비') : card(0, '선수 · 무게 (좌우 공통)');
+}
+function dualPickAthlete(i, id) {
+  dSlot(i).athlete = dual.athletes.find((a) => a.id === +id) || null;
+  const m = LS.get('vt_wts', {}), k = dSlot(i).athlete ? dSlot(i).athlete.id + '_' + dual.exercise.id : '';
+  dSlot(i).weight = k in m ? m[k] : null;
+  renderDualSetup();
+}
+function dualWtSet(i, v) { const n = parseFloat(v); dSlot(i).weight = isFinite(n) && n > 0 ? Math.min(1000, Math.round(n * 10) / 10) : null; renderDualSetup(); }
+function dualWt(i, d) { dualWtSet(i, Math.max(0, (dSlot(i).weight || 0) + d)); }
+function dualStart() {
+  const a0 = dSlot(0).athlete, a1 = dSlot(1).athlete, err = $id('dsErr');
+  if (dual.mode === 'pair') {
+    if (!a0 || !a1) { err.textContent = '두 장비 모두 선수를 선택하세요.'; return; }
+    if (a0.id === a1.id) { err.textContent = '같은 선수를 두 번 고를 수 없습니다. 한 선수의 좌우 비교는 위에서 "한 선수 좌우 비교"를 선택하세요.'; return; }
+  } else {
+    if (!a0) { err.textContent = '선수를 선택하세요.'; return; }
+    dSlot(1).athlete = a0; dSlot(1).weight = dSlot(0).weight;
+  }
+  const m = LS.get('vt_wts', {});
+  for (const s of dual.slots) m[s.athlete.id + '_' + dual.exercise.id] = s.weight;
+  LS.set('vt_wts', m);
+  closeDualSetup(); closeConnect();
+  dual.active = true; dual.pairs = []; dual.done = false; dual.shownPairs = []; clearTimeout(dual.autoTimer);
+  for (const s of dual.slots) { s.reps = []; s.repT = []; s.shown = []; s.last = null; s.det.reset(); }
+  $id('dualOverlay').classList.add('show');
+  $id('dualOverlay').classList.toggle('lr', dual.mode === 'lr');
+  renderDual();
+  keepAwake(true);
+}
+
+// ── 측정 화면 ──
+function renderDual() {
+  $id('duTitle').textContent = dual.exercise.name + (dual.mode === 'lr' ? ' · ' + dSlot(0).athlete.name + ' 좌우 비교' : ' · 2인 측정');
+  for (const s of dual.slots) {
+    const i = s.i;
+    $id('duName' + i).textContent = dName(i);
+    $id('duWt' + i).textContent = fmtKg(s.weight);
+    $id('duPeak' + i).textContent = s.last === null ? '0.00' : s.last.toFixed(2);
+    const reps = dual.done ? (s.shown || []) : s.reps;
+    $id('duCnt' + i).textContent = reps.length + '회' + (dual.done && reps.length ? ' · 저장됨 ✓' : '');
+    $id('duReps' + i).textContent = reps.slice(-8).map((v) => v.toFixed(2)).join('   ') || '아직 측정 전';
+    const cb = $id('duConn' + i);
+    cb.textContent = s.busy ? '연결 중…' : s.connected ? '연결됨 · 끊기' : (i + 1) + '번 장비 연결';
+    cb.classList.toggle('on', s.connected);
+    $id('duPanel' + i).classList.toggle('off', !s.connected);
+    $id('duBatt' + i).textContent = s.connected && s.batt !== null ? '배터리 ' + Math.round(s.batt) + '%' : '';
+  }
+  const n = dSlot(0).reps.length + dSlot(1).reps.length;
+  $id('duSave').innerHTML = dual.done ? `<small>자동 저장됨 · 다음 세트 시작하면 됩니다</small><span>저장됨 ✓</span>`
+    : `<small>${n ? AUTO_SAVE_S + '초 쉬면 자동 저장 · 지금 저장' : '세트는 자동 저장됩니다'}</small><span>${dSlot(0).reps.length}회 · ${dSlot(1).reps.length}회</span>`;
+  $id('duSave').classList.toggle('has', n > 0);
+  // 좌우 차이
+  const box = $id('duDiff');
+  if (dual.mode !== 'lr') { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const pairs = dual.done ? (dual.shownPairs || []) : dual.pairs;
+  if (!pairs.length) { box.innerHTML = '<small>좌우 차이</small><b>—</b><span>양쪽이 같이 측정되면 표시됩니다</span>'; return; }
+  const p = pairs[pairs.length - 1], asym = (x) => (x.l - x.r) / Math.max(x.l, x.r) * 100;
+  const avg = pairs.reduce((a, x) => a + asym(x), 0) / pairs.length, d = asym(p);
+  const side = (v) => Math.abs(v) < 0.5 ? '좌우 같음' : (v > 0 ? '왼쪽이 빠름' : '오른쪽이 빠름');
+  box.innerHTML = `<small>좌우 차이 (방금)</small><b>${Math.abs(d).toFixed(0)}%</b><span>${side(d)} · 이번 세트 평균 ${Math.abs(avg).toFixed(0)}% (${side(avg)})</span>`;
+}
+function dualTick() {                       // 현재 속도·높이는 자주 바뀌므로 따로 갱신
+  for (const s of dual.slots) {
+    $id('duCur' + s.i).textContent = s.connected ? s.det.cur.toFixed(2) + ' m/s · ' + s.det.len.toFixed(0) + ' cm' : '연결 안 됨';
+  }
+}
+
+// ── 블루투스 (장비마다 따로 연결) ──
+async function dualConnect(i) {
+  const s = dSlot(i);
+  if (s.busy) return;
+  if (s.connected) { s.userStop = true; try { s.device.gatt.disconnect(); } catch(e) {} return; }
+  if (!('bluetooth' in navigator)) { showNoser('이 브라우저는 블루투스를 지원하지 않습니다. Android/PC 의 Chrome 을 사용하세요.'); return; }
+  let dev;
+  try {
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: BLE_NAME }], optionalServices: [BLE_SERVICE] });
+  } catch(e) { if (e.name !== 'NotFoundError') showNoser('블루투스 오류: ' + esc(e.message)); return; }
+  const other = dSlot(1 - i);
+  if (other.device && other.device.id === dev.id && other.connected) {
+    showNoser('이미 ' + (2 - i) + '번에 연결된 장비입니다. 다른 장비를 선택하세요.', 'Same device'); return;
+  }
+  s.device = dev; s.userStop = false;
+  dev.addEventListener('gattserverdisconnected', () => dualOnDisconnect(i, dev));
+  await dualAttach(i);
+}
+async function dualAttach(i) {
+  const s = dSlot(i), dev = s.device;
+  s.busy = true; renderDual();
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3 && dev === s.device; attempt++) {
+    try {
+      const server = await dev.gatt.connect();
+      const svc = await server.getPrimaryService(BLE_SERVICE);
+      s.ch = await svc.getCharacteristic(BLE_TX_CHAR);
+      await s.ch.startNotifications();
+      s.ch.addEventListener('characteristicvaluechanged', (ev) => dualOnData(i, ev));
+      s.connected = true; s.buf = ''; s.det.zero();
+      lastErr = null; break;
+    } catch(e) {
+      lastErr = e;
+      try { dev.gatt.disconnect(); } catch(_) {}
+      await new Promise((r) => setTimeout(r, attempt * 1000));
+    }
+  }
+  s.busy = false;
+  if (lastErr) showNoser((i + 1) + '번 장비에 연결하지 못했습니다. 장비 전원을 확인하고 다시 눌러 주세요.<br>' + esc(lastErr.message), 'Connection failed');
+  renderDual(); dualTick();
+}
+function dualOnDisconnect(i, dev) {
+  const s = dSlot(i);
+  if (s.device !== dev) return;
+  s.connected = false; s.ch = null;
+  renderDual(); dualTick();
+  if (!s.userStop && dual.active) {           // 의도하지 않은 끊김 → 한 번 다시 붙여 본다
+    showNoser((i + 1) + '번 장비 연결이 끊겼습니다. 다시 연결하는 중…', 'Disconnected');
+    setTimeout(() => { if (dual.active && !s.connected && !s.busy && s.device === dev && !s.userStop) dualAttach(i); }, 1500);
+  }
+}
+function dualOnData(i, ev) {
+  const s = dSlot(i);
+  try {
+    s.buf += new TextDecoder().decode(ev.target.value).replace(/\r/g, '\n');
+    const ls = s.buf.split('\n'); s.buf = ls.pop();
+    const rest = s.buf.trim();
+    if (rest && /^V:-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(rest)) { ls.push(rest); s.buf = ''; }
+    if (s.buf.length > 200) s.buf = '';
+    for (const l of ls) dualLine(i, l.trim());
+  } catch(e) { console.error('dualOnData:', e); }
+}
+function dualLine(i, t) {
+  const s = dSlot(i);
+  if (t.startsWith('B:')) { const p = parseFloat(t.slice(2)); if (isFinite(p)) { s.batt = p; renderDual(); } return; }
+  if (!t.startsWith('V:')) return;
+  const a = t.slice(2).split(','), vs = parseFloat(a[0]), len = parseFloat(a[1]);
+  if (isNaN(vs) || isNaN(len)) return;
+  const now = performance.now() / 1000, val = s.det.feed(vs, len, now);
+  if (val !== null) dualRep(i, val, now);
+}
+// rep 하나가 확정됨
+function dualRep(i, val, now) {
+  const s = dSlot(i);
+  if (dual.done) { dual.done = false; for (const x of dual.slots) x.shown = []; dual.shownPairs = []; }
+  clearTimeout(dual.autoTimer);
+  dual.autoTimer = setTimeout(() => {          // 양쪽 모두 AUTO_SAVE_S 초 동안 rep 이 없으면 자동 저장
+    if (!dual.active) return;
+    if (dualQueue(true)) { dual.done = true; flushQueue(true); }
+    renderDual();
+  }, AUTO_SAVE_S * 1000);
+  if (!s.reps.length && !dSlot(1 - i).reps.length) setMode0 = showMode === 1 ? 'peak' : 'mean';
+  s.reps.push(val); s.repT.push(now); s.last = val;
+  beep();
+  if (dual.mode === 'lr') {                    // 반대쪽에서 1.2초 안에 나온 rep 과 짝을 짓는다
+    const o = dSlot(1 - i), j = o.reps.length - 1;
+    if (j >= 0 && Math.abs(now - o.repT[j]) < 1.2 && !o['paired' + j]) {
+      o['paired' + j] = true; s['paired' + (s.reps.length - 1)] = true;
+      dual.pairs.push(i === 0 ? { l: val, r: o.reps[j] } : { l: o.reps[j], r: val });
+    }
+  }
+  // 음성: 두 장비가 거의 동시에 값을 내면 높은 속도 하나만 읽는다
+  dual.pending.push(val);
+  clearTimeout(dual.speakTimer);
+  dual.speakTimer = setTimeout(() => { const v = Math.max.apply(null, dual.pending); dual.pending = []; speak(v); }, 700);
+  const el = $id('duPeak' + i); renderDual();
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+setInterval(() => { if (dual.active) dualTick(); }, 150);
+
+// ── 저장 · 종료 ──
+function dualQueue(keep) {
+  clearTimeout(dual.autoTimer); dual.done = false;
+  dual.shownPairs = keep ? dual.pairs : [];
+  for (const s of dual.slots) s.shown = keep ? s.reps.slice() : [];
+  const ts = Math.floor(Date.now() / 1000), q = LS.get('vt_queue', []);
+  let n = 0;
+  for (const s of dual.slots) {
+    if (!s.reps.length) continue;
+    q.push({ athlete_id: s.athlete.id, exercise_id: dual.exercise.id, weight_kg: s.weight, mode: setMode0,
+             side: dual.mode === 'lr' ? (s.i === 0 ? 'L' : 'R') : null,
+             reps: s.reps.slice(), client_ts: ts, user_id: acct.user && acct.user.id });
+    n++;
+    for (const k of Object.keys(s)) if (k.startsWith('paired')) delete s[k];
+    s.reps = []; s.repT = []; s.det.newSet();
+  }
+  if (n) LS.set('vt_queue', q);
+  dual.pairs = [];
+  return n;
+}
+function dualSave() {
+  if (dualQueue()) flushQueue(true); else showNoser('저장할 반복이 없습니다.', 'Nothing to save', 'info');
+  renderDual();
+}
+function dualZero(i) { dSlot(i).det.zero(); showNoser(dName(i) + ' 줄 길이 기준점을 지금 위치로 맞췄습니다.', 'Zero set', 'info'); }
+function dualHistory(i) { openHistory(dSlot(i).athlete, dual.exercise); }
+function dualChange() { if (dualQueue()) flushQueue(true); dualLeave(false); openDualSetup(); }
+function dualLeave(disconnect) {
+  dual.active = false;
+  $id('dualOverlay').classList.remove('show');
+  if (disconnect !== false) for (const s of dual.slots) { s.userStop = true; try { if (s.device && s.device.gatt.connected) s.device.gatt.disconnect(); } catch(e) {} }
+}
+function dualExit() {
+  if (dualQueue()) flushQueue(true);
+  dualLeave(true);
+  if (!connected && !bleConnected) keepAwake(false);
+  openSession();
+}
+window.addEventListener('pagehide', () => {
+  if (!dual.active) return;
+  if (!discardOnLeave && acct.token) dualQueue();
+  for (const s of dual.slots) { s.userStop = true; try { if (s.device && s.device.gatt.connected) s.device.gatt.disconnect(); } catch(e) {} }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && dual.active) keepAwake(true);
+});
 
 // ════════════════════════════════
 //  UI
