@@ -504,7 +504,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.7 · USB / BLE</div>
+  <div class="ver">v2.8-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -707,6 +707,9 @@ const CFG = {
   PEAK_HW:2, DESC_N:2, VEL_MAX:1.5,
   PEAK_FULL_N:10,    // rep 샘플 수가 이 값 이상(≈0.5s)이면 PEAK_HW 그대로 평균 (기존 보정 유지)
   PEAK_MID_N:6,      // 이 값 이상(≈0.3s)이면 앞뒤 1샘플, 그보다 짧으면 최고 샘플 하나만 사용
+  ROM_RATIO:0.5,     // 이번 세트 rep 들의 상승량(중앙값) 대비 이 비율 미만이면 바운스로 보고 무시
+  ROM_HIST:5,        // 기준 상승량 계산에 쓰는 최근 rep 수
+  ROM_RELEARN_N:3,   // 무시된 작은 움직임이 이만큼 연속으로 비슷하면 새 동작으로 보고 기준을 다시 잡음
   DESC_FAST:0.15,    // 이 속도(m/s) 이상 하강하면 1샘플만에 최고점 판정
   ASC_FAST:0.15,     // 이 속도(m/s) 이상 상승하면 1샘플만에 새 rep 시작
   ASC_N:2,           // 느린 상승은 연속 2샘플 확인 후 rep 시작
@@ -830,6 +833,29 @@ let inLift=false, savT=0, descN=0, candLen=null, initSw=true, isMaxL=false;
 let peakEmitted=false;   // 이번 리프트에서 이미 최고점 출력했는지
 let ascN=0;              // 연속 상승 샘플 카운터
 let repStartLen=0;       // 이번 rep이 시작된 높이
+// 바운스 필터 — 바벨을 내려놓을 때 튀는 작은 움직임이 rep 으로 찍히는 것을 막는다.
+// 속도가 아니라 '상승량'으로 거른다 (느린 rep 은 VBT 에서 중요한 값이라 속도로 거르면 안 된다).
+let romHist=[], romSmall=[], bounceUntil=0;
+function romRef() {
+  if (!romHist.length) return 0;
+  const a = romHist.slice().sort((x, y) => x - y);
+  return a[Math.floor(a.length / 2)];
+}
+function romAccept(rise) {
+  romHist.push(rise);
+  if (romHist.length > CFG.ROM_HIST) romHist.shift();
+  romSmall.length = 0;
+}
+function romReject(rise) {
+  romSmall.push(rise);
+  bounceUntil = performance.now() / 1000 + 1.0;      // 상태 칸에 1초간 'Ignored' 표시
+  if (romSmall.length >= CFG.ROM_RELEARN_N) {
+    // 작은 움직임이 연속으로, 서로 비슷한 크기로 반복되면 동작이 바뀐 것이다 → 기준 교체
+    if (Math.max.apply(null, romSmall) <= Math.min.apply(null, romSmall) * 1.5) romHist = romSmall.slice();
+    romSmall.length = 0;
+  }
+}
+function romClear() { romHist.length = 0; romSmall.length = 0; bounceUntil = 0; }
 let lastPeakTime=null;   // ★ 마지막 피크 출력 시각 — 진동 차단 잠금 기준
 
 // BLE 상태
@@ -1108,7 +1134,9 @@ function updStatus(len) {
     inLift ? (candLen !== null ? 'Descending' : 'Lifting') : '—';
   const st = document.getElementById('sStat');
   st.textContent =
-    candLen !== null ? 'Confirming' : inLift ? 'In lift' : (connected||bleConnected) ? 'Waiting' : 'Idle';
+    candLen !== null ? 'Confirming' : inLift ? 'In lift'
+    : performance.now() / 1000 < bounceUntil ? 'Ignored'
+    : (connected||bleConnected) ? 'Waiting' : 'Idle';
   st.classList.remove('cooldown');
 }
 // ★ 쿨다운 중 상태 표시
@@ -1190,10 +1218,14 @@ function mode1(vel, vs, len, now) {
     const fastDrop = vs <= -CFG.DESC_FAST;
     if (fastDrop || descN >= CFG.DESC_N) {
       const rise = repMaxL() - repStartLen;
-      if (!peakEmitted && rise >= CFG.MIN_LIFT &&
+      // 필요한 상승량: 고정 하한(MIN_LIFT)과 '이번 세트 rep 의 절반' 중 큰 쪽
+      const need = Math.max(CFG.MIN_LIFT, romRef() * CFG.ROM_RATIO);
+      if (!peakEmitted && rise >= need &&
           now - savT >= CFG.MIN_REP_TIME) {
+        romAccept(rise);
         emitPeak(now);            // ★ 내부에서 lastPeakTime 설정 → 잠금 시작
       } else {
+        if (rise >= CFG.MIN_LIFT && rise < need) romReject(rise);   // 바운스로 판단해 무시
         repReset();   // 상승량 미달 → 노이즈로 폐기
       }
       inLift = false; descN = 0; ascN = 0;
@@ -1295,7 +1327,7 @@ function newSet() {
   repHist.length = 0; repCnt = 0;
   sessBest = null; sessSum = 0; sessN = 0; lastPeak = null;
   inLift = false; descN = 0; ascN = 0; candLen = null; peakEmitted = false;
-  lastPeakTime = null; repReset(); setCand(null);
+  lastPeakTime = null; repReset(); setCand(null); romClear();
   document.getElementById('sRep').textContent = '0';
   document.getElementById('peakNum').textContent = '0.00';
   updCurr(0);
@@ -1897,6 +1929,7 @@ function setCooldown(btn, v) {
 }
 function setMode(v) {
   liftMode = v;
+  romClear();
   document.getElementById('tDef').className  = 'tog' + (v===1?' sel':'');
   document.getElementById('tLung').className = 'tog' + (v===2?' sel':'');
   ['tPeak','tMean'].forEach(id => {
