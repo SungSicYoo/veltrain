@@ -564,6 +564,18 @@ main{
   .pick-item .pk{font-size:18px;min-height:72px;padding:12px 14px;}
 }
 
+/* 외부 연동 API */
+.api-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+.api-card{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:16px;}
+.api-card h3{font-size:16px;font-weight:700;margin-bottom:6px;}
+.api-card p{font-size:14px;color:var(--tx2);line-height:1.6;margin-bottom:8px;}
+.api-key{font-family:'JetBrains Mono',monospace;font-size:15px;background:var(--bg0);border:1px solid var(--acc);border-radius:8px;padding:12px;word-break:break-all;color:var(--acc);margin:8px 0;user-select:all;}
+.api-card pre{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--bg0);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;color:var(--tx1);line-height:1.55;white-space:pre;user-select:text;}
+.api-card table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.api-card td{padding:7px 6px;border-top:1px solid var(--line-soft);vertical-align:top;color:var(--tx2);}
+.api-card td:first-child{font-family:'JetBrains Mono',monospace;color:var(--tx1);white-space:nowrap;}
+.api-btns{display:flex;gap:8px;flex-wrap:wrap;} .api-btns button{min-height:50px;font-size:15px;padding:8px 18px;border-radius:10px;}
+
 /* 장비 2대 — 설정 */
 .ds-mode{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:640px;margin:0 auto 10px;}
 .ds-mode button{flex:1;min-height:64px;font-size:19px;font-weight:700;border:none;border-radius:0;background:var(--bg1);color:var(--tx2);}
@@ -686,7 +698,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.13-dev · USB / BLE</div>
+  <div class="ver">v2.14-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -898,9 +910,17 @@ main{
     <button id="sessBack" onclick="sessGoBack()" style="display:none"></button>
     <button id="sessLogout" onclick="doLogout()" style="display:none">로그아웃</button>
     <button id="sessDual" onclick="openDualSetup()" style="display:none">장비 2대로 측정</button>
+    <button class="ghost" id="sessApi" onclick="openApi()" style="display:none">외부 연동 (API)</button>
     <button class="ghost" id="sessSkip" onclick="skipSession()">기록 없이 측정만 하기</button>
     <button class="ghost" id="sessCancel" onclick="closeSession()" style="display:none">취소</button>
   </div>
+</div>
+
+<!-- 외부 연동 API -->
+<div class="ov" id="apiOverlay" style="z-index:600">
+  <div class="conn-head"><h2>API</h2><p>기록을 다른 사이트 · 프로그램에서 읽어 가기</p></div>
+  <div class="ov-body"><div class="api-wrap" id="apiBody"></div></div>
+  <div class="ov-foot"><button onclick="closeApi()" style="min-width:160px">닫기</button></div>
 </div>
 
 <!-- 선수 × 종목 기록 -->
@@ -2254,6 +2274,7 @@ document.addEventListener('keydown', (e) => {
     else if (id === 'wtBig') wtDone();
   }
   if (e.key === 'Escape') {
+    closeApi();
     closeHistory();
     closeConnect();
     document.getElementById('setWrap').classList.remove('open');
@@ -2343,6 +2364,7 @@ function sessStep(step) {
   back.style.display = (step === 'athlete' || (step === 'weight' && !weightOnly)) ? '' : 'none';
   back.textContent = step === 'athlete' ? '← 종목 바꾸기' : '← 선수 바꾸기';
   $id('sessLogout').style.display = (step === 'exercise' || step === 'athlete') ? '' : 'none';
+  $id('sessApi').style.display    = step === 'exercise' ? '' : 'none';
   $id('sessSkip').style.display   = (step === 'exercise' || step === 'athlete') ? '' : 'none';
   $id('sessDual').style.display   = step === 'athlete' ? '' : 'none';
   $id('sessCancel').style.display = (step === 'weight' && weightOnly) ? '' : 'none';
@@ -2535,6 +2557,70 @@ window.addEventListener('pagehide', () => {
   if (discardOnLeave || !setReps.length || !sessReady()) return;
   queueSet(setReps.slice()); setReps = [];
 });
+
+// ── 외부 연동 API 키 ──
+let apiNewKey = null;
+async function openApi() {
+  if (!acct.token) return openSession();
+  apiNewKey = null;
+  $id('apiOverlay').classList.add('show');
+  $id('apiBody').innerHTML = '<div class="ov-sub">불러오는 중…</div>';
+  try { renderApi((await api('/apikey')).key); } catch(e) { $id('apiBody').innerHTML = `<div class="ov-err">${esc(e.message)}</div>`; }
+}
+function closeApi() { apiNewKey = null; $id('apiOverlay').classList.remove('show'); }
+async function apiKeyMake(had) {
+  if (had && !confirm('새 키를 발급하면 지금 쓰는 키는 바로 사용할 수 없게 됩니다. 계속할까요?')) return;
+  try { const d = await api('/apikey', 'POST', {}); apiNewKey = d.api_key; renderApi(d.key); } catch(e) { showNoser(esc(e.message), 'API key'); }
+}
+async function apiKeyDel() {
+  if (!confirm('API 키를 삭제하면 이 키를 쓰는 다른 사이트에서 더 이상 기록을 읽을 수 없습니다. 삭제할까요?')) return;
+  try { await api('/apikey', 'DELETE'); apiNewKey = null; renderApi(null); } catch(e) { showNoser(esc(e.message), 'API key'); }
+}
+function apiCopy() {
+  if (!apiNewKey) return;
+  const done = () => showNoser('API 키를 복사했습니다.', 'Copied', 'info');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(apiNewKey).then(done, () => {}); 
+}
+function renderApi(k) {
+  const base = location.origin + '/api/v1', day = (t) => dayOf(t) + ' ' + timeOf(t), show = apiNewKey || 'vt_발급받은키';
+  $id('apiBody').innerHTML = `
+    <div class="api-card"><h3>내 API 키 <span style="font-weight:400;color:var(--tx3);font-size:13px">· 계정 ${esc(acct.user.username)}</span></h3>
+      ${apiNewKey ? `<p>새 키가 발급됐습니다. <b>이 화면을 닫으면 다시 볼 수 없으니</b> 지금 복사해 두세요.</p><div class="api-key">${apiNewKey}</div>`
+        : k ? `<p>발급된 키: <b style="font-family:'JetBrains Mono',monospace">${esc(k.hint)}</b> · 발급 ${day(k.created_at)} · 마지막 사용 ${k.last_used_at ? day(k.last_used_at) : '없음'}</p><p>키 전체는 발급할 때 한 번만 보여 줍니다. 잊었으면 새로 발급하세요.</p>`
+        : `<p>아직 키가 없습니다. 키를 발급하면 이 계정의 선수와 기록을 다른 사이트·프로그램에서 <b>읽기 전용</b>으로 가져갈 수 있습니다.</p>`}
+      <div class="api-btns">
+        ${apiNewKey ? '<button class="btn-main" onclick="apiCopy()">키 복사</button>' : ''}
+        <button onclick="apiKeyMake(${k ? 'true' : 'false'})">${k ? '새 키로 바꾸기' : 'API 키 발급'}</button>
+        ${k ? '<button class="ghost" onclick="apiKeyDel()">키 삭제</button>' : ''}
+      </div>
+      <p style="margin-top:10px;margin-bottom:0;font-size:13px;color:var(--tx3)">키를 가진 사람은 이 계정의 모든 선수 기록을 읽을 수 있습니다. 기록을 고치거나 지울 수는 없습니다.</p>
+    </div>
+    <div class="api-card"><h3>주소</h3><p>기본 주소: <b style="font-family:'JetBrains Mono',monospace">${esc(base)}</b><br>요청마다 헤더에 <b>Authorization: Bearer 키</b> (또는 <b>X-API-Key: 키</b>)를 넣습니다. 응답은 JSON 이고, 다른 도메인의 웹페이지에서도 바로 부를 수 있습니다(CORS 허용).</p>
+      <table>
+        <tr><td>GET /athletes</td><td>이 계정의 선수 목록 (id, name)</td></tr>
+        <tr><td>GET /exercises</td><td>종목 목록 (id, name)</td></tr>
+        <tr><td>GET /records</td><td>세트 기록. 최근 것부터.<br>선택 조건: <b>athlete</b>=선수 id, <b>exercise</b>=종목 id, <b>from</b>·<b>to</b>=YYYY-MM-DD(한국 시간), <b>limit</b>=최대 1000(기본 200), <b>offset</b></td></tr>
+        <tr><td>GET /me</td><td>키가 맞는지 확인 (계정 이름)</td></tr>
+      </table>
+    </div>
+    <div class="api-card"><h3>예시</h3>
+<pre>curl -H "Authorization: Bearer ${show}" \\
+  "${esc(base)}/records?from=2026-12-01&limit=50"</pre>
+<pre style="margin-top:8px">const res = await fetch("${esc(base)}/records?athlete=1", {
+  headers: { Authorization: "Bearer ${show}" }
+});
+const { records } = await res.json();</pre>
+<pre style="margin-top:8px">{ "records": [ {
+    "id": 31, "athlete_id": 1, "athlete": "김민준",
+    "exercise_id": 1, "exercise": "스쿼트",
+    "weight_kg": 80, "mode": "peak", "side": null,
+    "reps": [0.88, 0.86, 0.81], "rep_count": 3,
+    "best": 0.88, "avg": 0.85,
+    "created_at": 1797000000, "time": "2026-12-11T09:20:00.000Z"
+  } ], "count": 1, "has_more": false, "next_offset": null }</pre>
+      <p style="margin-top:10px;margin-bottom:0;font-size:13px;color:var(--tx3)">속도 단위는 m/s 입니다. mode 는 peak(최고 속도) 또는 mean(평균 속도), side 는 좌우 비교로 잰 세트에서만 L / R 이고 그 밖에는 null 입니다.</p>
+    </div>`;
+}
 
 // ── 기록 보기 ── 요약 카드 + 그래프 + 표
 let histData = [], histTab = LS.get('vt_htab', 'graph');

@@ -20,6 +20,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, athlete_id INTEGER NOT NULL, exercise_id INTEGER NOT NULL, weight_kg REAL, mode TEXT NOT NULL, reps TEXT NOT NULL, rep_count INTEGER NOT NULL, best REAL NOT NULL, avg REAL NOT NULL, created_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_records_lookup ON records (user_id, athlete_id, exercise_id, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_athletes_user ON athletes (user_id)`,
+  // 외부 연동용 API 키 (계정당 하나, 읽기 전용). 키 자체는 저장하지 않고 해시만 둔다.
+  `CREATE TABLE IF NOT EXISTS api_keys (user_id INTEGER PRIMARY KEY, key_hash TEXT NOT NULL UNIQUE, hint TEXT NOT NULL, created_at INTEGER NOT NULL, last_used_at INTEGER)`,
 ];
 let schemaReady = false;
 async function ensureSchema(db) {
@@ -69,6 +71,65 @@ async function currentUser(db, request) {
   return row || null;
 }
 
+// ── 외부 연동 (v1, 읽기 전용) ──  Authorization: Bearer vt_… 또는 X-API-Key: vt_…
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS',
+               'access-control-allow-headers': 'authorization, x-api-key, content-type', 'access-control-max-age': '86400' };
+const withCors = (res) => { for (const k in CORS) res.headers.set(k, CORS[k]); return res; };
+async function apiKeyUser(db, request) {
+  const h = request.headers.get('x-api-key') || (request.headers.get('authorization') || '').replace(/^Bearer /, '');
+  if (!/^vt_[0-9a-f]{40}$/.test(h)) return null;
+  const row = await db.prepare('SELECT u.id, u.username, k.last_used_at FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = ?')
+    .bind(await sha256(h)).first();
+  if (!row) return null;
+  if (!row.last_used_at || now() - row.last_used_at > 600)       // 쓰기를 줄이려고 10분에 한 번만 갱신
+    await db.prepare('UPDATE api_keys SET last_used_at = ? WHERE user_id = ?').bind(now(), row.id).run();
+  return row;
+}
+// 'YYYY-MM-DD' 또는 유닉스 초 → 유닉스 초. 날짜는 한국 시간(UTC+9) 기준 하루의 시작/끝.
+function toTime(v, endOfDay) {
+  if (!v) return null;
+  if (/^\d{9,11}$/.test(v)) return Number(v);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return NaN;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000 - 9 * 3600;
+  return endOfDay ? t + 86399 : t;
+}
+async function v1(db, request, path, method) {
+  if (method !== 'GET') return fail(405, '외부 연동 API 는 읽기(GET)만 지원합니다.');
+  const user = await apiKeyUser(db, request);
+  if (!user) return fail(401, 'API 키가 없거나 올바르지 않습니다.');
+  if (path === '/v1/me') return json({ user: { id: user.id, username: user.username } });
+  if (path === '/v1/exercises') {
+    const r = await db.prepare('SELECT id, name FROM exercises ORDER BY name COLLATE NOCASE').all();
+    return json({ exercises: r.results });
+  }
+  if (path === '/v1/athletes') {
+    const r = await db.prepare('SELECT id, name, created_at FROM athletes WHERE user_id = ? ORDER BY name COLLATE NOCASE').bind(user.id).all();
+    return json({ athletes: r.results });
+  }
+  if (path === '/v1/records') {
+    const q = new URL(request.url).searchParams;
+    const where = ['r.user_id = ?'], args = [user.id];
+    for (const [key, col] of [['athlete', 'r.athlete_id'], ['exercise', 'r.exercise_id']]) {
+      if (q.get(key) === null) continue;
+      const id = toId(q.get(key)); if (!id) return fail(400, key + ' 값이 올바르지 않습니다.');
+      where.push(col + ' = ?'); args.push(id);
+    }
+    const from = toTime(q.get('from'), false), to = toTime(q.get('to'), true);
+    if (Number.isNaN(from) || Number.isNaN(to)) return fail(400, 'from / to 는 YYYY-MM-DD 또는 유닉스 초로 적어 주세요.');
+    if (from !== null) { where.push('r.created_at >= ?'); args.push(from); }
+    if (to !== null)   { where.push('r.created_at <= ?'); args.push(to); }
+    const limit = Math.min(1000, toId(q.get('limit')) || 200), offset = Math.max(0, Math.floor(Number(q.get('offset')) || 0));
+    const r = await db.prepare(
+      `SELECT r.id, r.athlete_id, a.name AS athlete, r.exercise_id, e.name AS exercise, r.weight_kg, r.mode, r.side, r.reps, r.rep_count, r.best, r.avg, r.created_at
+       FROM records r JOIN athletes a ON a.id = r.athlete_id JOIN exercises e ON e.id = r.exercise_id
+       WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC, r.side, r.id DESC LIMIT ? OFFSET ?`).bind(...args, limit + 1, offset).all();
+    const rows = r.results.slice(0, limit).map((x) => ({ ...x, reps: JSON.parse(x.reps), time: new Date(x.created_at * 1000).toISOString() }));
+    return json({ records: rows, count: rows.length, has_more: r.results.length > limit, next_offset: r.results.length > limit ? offset + limit : null });
+  }
+  return fail(404, '없는 주소입니다.');
+}
+
 // ── 입력 검사 ──
 const cleanName = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
 const validUsername = (s) => /^[\p{L}\p{N}_.-]{2,20}$/u.test(s);
@@ -80,8 +141,12 @@ export async function onRequest({ request, env, params }) {
   const path = '/' + (Array.isArray(params.path) ? params.path.join('/') : (params.path || ''));
   const method = request.method;
 
+  const isV1 = path === '/v1' || path.startsWith('/v1/');
+  if (isV1 && method === 'OPTIONS') return withCors(new Response(null, { status: 204 }));
+
   try {
     await ensureSchema(db);
+    if (isV1) return withCors(await v1(db, request, path, method));
     let body = {};
     if (method === 'POST') {
       try { body = await request.json(); } catch { return fail(400, '요청 형식이 올바르지 않습니다.'); }
@@ -118,6 +183,22 @@ export async function onRequest({ request, env, params }) {
     if (path === '/me' && method === 'GET') return json({ user: { id: user.id, username: user.username } });
     if (path === '/logout' && method === 'POST') {
       await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user.token_hash).run();
+      return json({ ok: true });
+    }
+
+    // ── 외부 연동 API 키 관리 (앱에서 로그인한 상태로) ──
+    if (path === '/apikey' && method === 'GET') {
+      const k = await db.prepare('SELECT hint, created_at, last_used_at FROM api_keys WHERE user_id = ?').bind(user.id).first();
+      return json({ key: k || null });
+    }
+    if (path === '/apikey' && method === 'POST') {            // 새로 발급 (기존 키는 즉시 무효)
+      const key = 'vt_' + randomHex(20), t = now();
+      await db.prepare('INSERT OR REPLACE INTO api_keys (user_id, key_hash, hint, created_at, last_used_at) VALUES (?, ?, ?, ?, NULL)')
+        .bind(user.id, await sha256(key), key.slice(0, 7) + '…' + key.slice(-4), t).run();
+      return json({ api_key: key, key: { hint: key.slice(0, 7) + '…' + key.slice(-4), created_at: t, last_used_at: null } });
+    }
+    if (path === '/apikey' && method === 'DELETE') {
+      await db.prepare('DELETE FROM api_keys WHERE user_id = ?').bind(user.id).run();
       return json({ ok: true });
     }
 
@@ -203,6 +284,7 @@ export async function onRequest({ request, env, params }) {
     return fail(404, '없는 주소입니다.');
   } catch (e) {
     console.error('api error', path, e && e.stack || e);
-    return fail(500, '서버 오류가 발생했습니다.');
+    const res = fail(500, '서버 오류가 발생했습니다.');
+    return isV1 ? withCors(res) : res;
   }
 }
