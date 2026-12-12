@@ -48,7 +48,7 @@ body{
   background:var(--bg0);color:var(--tx1);
   font-family:'Inter',sans-serif;
   height:100dvh;
-  display:grid;grid-template-rows:auto 1fr auto auto;
+  display:grid;grid-template-rows:auto auto 1fr auto auto;
   overflow:hidden;user-select:none;
   -webkit-font-smoothing:antialiased;
 }
@@ -225,7 +225,6 @@ body.batt-charging .batt-chip .bfill{animation:battpulse 1.8s ease-in-out infini
   #setWrap .tog{flex:1;}
   #setWrap .ctrl-row{margin-left:0;justify-content:flex-end;gap:8px;}
   #setWrap .ctrl-row{flex-wrap:wrap;}
-  #setWrap .ctrl-row .sess-chip{flex:1 1 55%;max-width:none;text-align:left;}
 }
 
 /* 폰 가로(높이 ≤520px): 헤더·상태줄을 압축하고 차트를 접어 속도 숫자에 공간을 준다.
@@ -448,41 +447,120 @@ main{
   color:var(--ora);
 }
 
-/* ═══════════ ACCOUNT / SESSION / HISTORY ═══════════ */
+/* ═══════════ ACCOUNT / SESSION / HISTORY ═══════════
+   센터에서 서서, 멀리서, 땀 난 손으로 누르는 화면이다. 버튼은 크게, 한 화면에 한 가지 결정만. */
 .ov{position:fixed;inset:0;background:var(--bg0);z-index:600;display:none;flex-direction:column;}
 .ov.show{display:flex;}
-.ov-body{flex:1;overflow:auto;padding:6px 20px 20px;width:100%;max-width:720px;margin:0 auto;}
-.ov-foot{flex-shrink:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg2);}
-.ov-err{min-height:20px;color:var(--ora);font-size:12px;text-align:center;margin:6px 0;font-family:'JetBrains Mono',monospace;}
-.ov input[type=text],.ov input[type=password],.wt-in{
-  background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);color:var(--tx1);
-  font-family:inherit;font-size:16px;padding:11px 12px;width:100%;
+.ov-body{flex:1;overflow:auto;padding:6px 20px 24px;width:100%;max-width:860px;margin:0 auto;}
+.ov-body.center{display:flex;flex-direction:column;justify-content:center;}
+.ov-foot{flex-shrink:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg2);}
+.ov-foot button{min-height:52px;font-size:15px;padding:10px 22px;}
+.ov-err{min-height:22px;color:var(--ora);font-size:14px;text-align:center;margin:8px 0;}
+.ov input[type=text],.ov input[type=password]{
+  background:var(--bg1);border:1px solid var(--line);border-radius:10px;color:var(--tx1);
+  font-family:inherit;font-size:19px;padding:0 16px;height:58px;width:100%;
 }
-.ov input:focus,.wt-in:focus{outline:none;border-color:var(--acc);}
-.fld{display:flex;flex-direction:column;gap:6px;margin:10px auto;max-width:340px;}
-.fld label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;}
-.btn-main{background:var(--acc-dim);border:1px solid var(--acc);color:var(--acc);font-size:14px;padding:11px 22px;min-height:44px;}
-.btn-main:hover{background:var(--acc);color:#0a0a00;}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 14px;}
-.pick-item{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--bg1);overflow:hidden;}
-.pick-item.sel{border-color:var(--acc);}
-.pick-item .pk{flex:1;border:none;background:none;color:var(--tx1);font-size:15px;padding:14px 12px;text-align:left;min-height:48px;word-break:keep-all;}
-.pick-item .pk:hover{color:var(--acc);}
-.pick-item .del{border:none;border-left:1px solid var(--line-soft);background:none;color:var(--tx3);padding:0 12px;font-size:14px;}
-.pick-item .del:hover{color:var(--red);}
-.addrow{display:flex;gap:8px;max-width:420px;}
+.ov input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-dim);}
+.ov-sub{font-size:14px;color:var(--tx3);text-align:center;margin:2px 0 14px;}
+.btn-xl{min-height:62px;font-size:19px;font-weight:700;width:100%;border-radius:10px;}
+.btn-main{background:var(--acc);border:1px solid var(--acc);color:#0a0a00;}
+.btn-main:hover{background:var(--acc);color:#0a0a00;box-shadow:0 0 28px var(--acc-glow);}
+.btn-link{border:none;background:none;color:var(--tx3);font-size:15px;min-height:48px;text-decoration:underline;text-underline-offset:4px;}
+.btn-link:hover{color:var(--tx1);border:none;}
+
+/* 로그인 — 화면 가운데 카드 */
+.login-card{width:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,13vw,76px);letter-spacing:8px;color:var(--acc);
+  text-shadow:0 0 40px var(--acc-glow);text-align:center;line-height:1;}
+.login-tag{text-align:center;color:var(--tx2);font-size:15px;margin-bottom:10px;}
+.login-card label{font-size:13px;color:var(--tx2);margin-bottom:-6px;}
+
+/* 종목·선수 고르기 — 큰 타일 */
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:6px 0 18px;}
+.pick-item{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--bg1);overflow:hidden;}
+.pick-item.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;}
+.pick-item .pk{flex:1;border:none;background:none;color:var(--tx1);font-size:21px;font-weight:600;padding:16px 18px;text-align:left;min-height:84px;word-break:keep-all;line-height:1.25;}
+.pick-item .pk:hover{color:var(--acc);border:none;}
+.pick-item .del{border:none;border-left:1px solid var(--line-soft);background:none;color:var(--tx3);padding:0 16px;font-size:18px;min-width:52px;}
+.pick-item .del:hover{color:var(--red);border:none;border-left:1px solid var(--line-soft);}
+.addrow{display:flex;gap:10px;max-width:520px;margin:0 auto;}
 .addrow input{flex:1;}
-.ov-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);text-align:center;margin:2px 0 10px;}
-.sess-chip{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--line);color:var(--tx1);}
-.wt-wrap{display:flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);}
-.wt-in{width:68px;padding:6px 8px;font-size:14px;text-align:right;}
-.hist-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:11px 4px;border-bottom:1px solid var(--line-soft);}
-.hist-top{font-size:14px;color:var(--tx1);}
-.hist-top b{color:var(--acc);font-weight:700;}
-.hist-reps{grid-column:1/2;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);word-break:break-all;}
-.hist-del{grid-row:1/3;grid-column:2/3;align-self:center;color:var(--tx3);border-color:transparent;}
-.hist-del:hover{color:var(--red);border-color:var(--red);}
-.hist-empty{text-align:center;color:var(--tx3);padding:40px 0;font-size:13px;}
+.addrow button{min-height:58px;font-size:17px;padding:0 24px;border-radius:10px;}
+.pick-empty{grid-column:1/-1;text-align:center;color:var(--tx3);padding:28px 0;font-size:16px;}
+
+/* 무게 고르기 */
+.wt-who{text-align:center;font-size:18px;color:var(--tx2);margin-bottom:4px;}
+.wt-who b{color:var(--tx1);}
+.wt-disp{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:2px 0 6px;}
+#wtBig{font-family:'Bebas Neue',sans-serif;font-size:clamp(96px,24vw,168px);line-height:1;color:var(--acc);
+  background:none;border:none;border-bottom:2px solid var(--line);border-radius:0;height:auto;padding:0;
+  width:min(62vw,420px);text-align:center;text-shadow:0 0 44px var(--acc-glow);-moz-appearance:textfield;}
+#wtBig::-webkit-outer-spin-button,#wtBig::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+#wtBig:focus{outline:none;border-bottom-color:var(--acc);box-shadow:none;}
+.wt-unit{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--tx3);}
+.wt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:12px auto 0;}
+.wt-grid button{min-height:66px;font-size:22px;font-weight:700;border-radius:10px;}
+.wt-grid .minus{color:var(--tx2);}
+.wt-pre{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:560px;margin:14px auto 0;min-height:52px;}
+.wt-pre button{min-height:52px;font-size:17px;padding:0 18px;border-radius:26px;}
+.wt-pre .lbl{align-self:center;color:var(--tx3);font-size:13px;margin-right:2px;}
+.wt-go{max-width:560px;margin:18px auto 0;}
+
+/* 측정 화면 위의 세션 줄 — 지금 누구의 무슨 종목·몇 kg 인지 항상 보이고, 한 번에 눌린다 */
+#sbar{background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 12px;}
+#sbGuest,#sbReady{display:flex;gap:8px;}
+.sb-btn{flex:1;min-width:0;min-height:58px;border-radius:10px;font-size:19px;font-weight:700;color:var(--tx1);
+  background:var(--bg1);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;padding:6px 10px;line-height:1.15;overflow:hidden;}
+.sb-btn small{font-size:11px;font-weight:500;color:var(--tx3);letter-spacing:.5px;white-space:nowrap;}
+.sb-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sb-save{background:var(--acc-dim);border-color:var(--acc);color:var(--acc);}
+.sb-save.has{background:var(--acc);color:#0a0a00;}
+.sb-save.has small{color:#0a0a00;opacity:.7;}
+#sbGuest .sb-btn{min-height:44px;font-size:15px;font-weight:600;color:var(--tx2);flex-direction:row;}
+@media(max-width:600px){
+  #sbReady{display:grid;grid-template-columns:1fr 1fr;}
+  .sb-btn{min-height:52px;font-size:17px;}
+}
+@media(max-height:520px) and (min-width:568px){
+  #sbar{padding:3px 12px;}
+  .sb-btn,#sbGuest .sb-btn{min-height:34px;font-size:14px;flex-direction:row;gap:6px;}
+}
+
+/* 기록 — 요약 · 그래프 · 표 */
+.h-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 14px;}
+.h-card{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;}
+.h-card small{display:block;font-size:12px;color:var(--tx3);margin-bottom:4px;}
+.h-card b{font-family:'Bebas Neue',sans-serif;font-size:34px;font-weight:400;letter-spacing:1px;color:var(--tx1);line-height:1;}
+.h-card b.acc{color:var(--acc);}
+.h-card span{font-size:13px;color:var(--tx2);margin-left:4px;}
+.h-tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.h-tabs button{flex:1;min-height:52px;font-size:17px;font-weight:700;border:none;border-radius:0;background:var(--bg1);color:var(--tx2);}
+.h-tabs button.sel{background:var(--acc);color:#0a0a00;}
+.h-chart{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px;margin-bottom:14px;}
+.h-chart h3{font-size:15px;font-weight:700;margin-bottom:2px;}
+.h-chart p{font-size:12px;color:var(--tx3);margin-bottom:8px;}
+.h-chart canvas{display:block;width:100%;height:260px;}
+.h-legend{display:flex;gap:16px;font-size:12px;color:var(--tx2);margin-top:6px;flex-wrap:wrap;}
+.h-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+.h-tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;}
+.h-tbl{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap;}
+.h-tbl th{position:sticky;top:0;background:var(--bg2);color:var(--tx2);font-size:12px;font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);}
+.h-tbl td{padding:12px;text-align:right;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums;}
+.h-tbl th:first-child,.h-tbl td:first-child,.h-tbl th.l,.h-tbl td.l{text-align:left;}
+.h-tbl tr:last-child td{border-bottom:none;}
+.h-tbl td.best{color:var(--acc);font-weight:700;}
+.h-tbl td.reps{color:var(--tx3);font-family:'JetBrains Mono',monospace;font-size:12px;}
+.h-tbl .day td{background:var(--bg1);color:var(--tx2);font-size:12px;font-weight:700;padding:7px 12px;text-align:left;}
+.h-del{min-height:40px;min-width:56px;font-size:13px;color:var(--tx3);border-color:var(--line);}
+.h-del:hover{color:var(--red);border-color:var(--red);}
+.hist-empty{text-align:center;color:var(--tx3);padding:48px 0;font-size:16px;line-height:1.7;}
+@media(max-width:600px){
+  .h-cards{grid-template-columns:1fr 1fr;}
+  .h-chart canvas{height:220px;}
+  .pick{grid-template-columns:1fr 1fr;}
+  .pick-item .pk{font-size:18px;min-height:72px;padding:12px 14px;}
+}
 
 /* ═══════════ TOAST ═══════════ */
 #noser{
@@ -542,7 +620,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.8-dev · USB / BLE</div>
+  <div class="ver">v2.9-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -617,9 +695,6 @@ main{
         <div class="bicon"><div class="bfill"></div><span class="bolt">⚡</span></div>
         <div class="chip-txt"><b class="bpct">—</b><span class="bv"></span></div>
       </div>
-      <button class="sess-chip" id="sessChip" onclick="openSession()" title="종목·선수 선택 / 로그인">종목 · 선수 선택</button>
-      <label class="wt-wrap" id="wtWrap" title="이번 세트의 무게 (기록에 저장)"><input class="wt-in" id="wtInput" type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="0">kg</label>
-      <button class="ghost" id="histBtn" onclick="openHistory()" title="이 선수의 이 종목 기록 보기">기록</button>
       <button class="ghost" onclick="zeroLen()"  title="줄 길이 기준점을 지금 위치로 (단축키 Z)">Zero</button>
       <button class="ghost" onclick="newSet()"   title="이번 세트를 기록에 저장하고 rep·통계·차트를 비움 (단축키 N)">New Set</button>
       <button class="ghost" onclick="discardOnLeave=true;location.reload()" title="페이지 새로고침 (연결 끊김, 저장 안 된 세트는 버림)">Reset</button>
@@ -627,6 +702,17 @@ main{
     </div>
   </div>
 </header>
+
+<!-- 세션 줄: 누구의 · 무슨 종목 · 몇 kg — 큰 버튼 네 개 -->
+<div id="sbar">
+  <div id="sbGuest"><button class="sb-btn" id="sbGuestBtn" onclick="openSession()">로그인하고 선수별 기록 저장하기</button></div>
+  <div id="sbReady" style="display:none">
+    <button class="sb-btn" id="sbWho" onclick="openSession()" title="선수·종목 바꾸기"></button>
+    <button class="sb-btn" id="sbWt" onclick="openWeight()" title="무게 바꾸기"></button>
+    <button class="sb-btn sb-save" id="sbSave" onclick="newSet()" title="이번 세트를 저장하고 다음 세트 시작 (단축키 N)"></button>
+    <button class="sb-btn" id="sbHist" onclick="openHistory()" title="이 선수의 이 종목 기록"><small>지난 기록</small><span>그래프 · 표</span></button>
+  </div>
+</div>
 
 <main>
   <div class="panel peak-p">
@@ -702,45 +788,59 @@ main{
   <button class="conn-skip" onclick="closeConnect()">연결 없이 둘러보기 &nbsp;·&nbsp; Esc</button>
 </div>
 
-<!-- 로그인 → 종목 → 선수 선택 -->
+<!-- 로그인 → 종목 → 선수 → 무게 -->
 <div class="ov" id="sessOverlay">
-  <div class="conn-head"><h2 id="sessTitle">Sign in</h2><p id="sessSub"></p></div>
-  <div class="ov-body">
-    <div id="stepLogin">
-      <div class="fld"><label for="lgUser">아이디</label><input id="lgUser" type="text" autocomplete="username" autocapitalize="none" maxlength="20"></div>
-      <div class="fld"><label for="lgPass">비밀번호</label><input id="lgPass" type="password" autocomplete="current-password" maxlength="100"></div>
+  <div class="conn-head" id="sessHead"><h2 id="sessTitle">Exercise</h2><p id="sessSub"></p></div>
+  <div class="ov-body" id="sessBody">
+    <div id="stepLogin" class="login-card">
+      <div class="login-logo">VelTrain</div>
+      <div class="login-tag">로그인하면 선수별·종목별 기록이 저장됩니다</div>
+      <label for="lgUser">아이디</label>
+      <input id="lgUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+      <label for="lgPass">비밀번호</label>
+      <input id="lgPass" type="password" autocomplete="current-password" maxlength="100">
       <div class="ov-err" id="lgErr"></div>
-      <div class="fld" style="flex-direction:row;justify-content:center;gap:8px">
-        <button class="btn-main" onclick="doLogin(false)">로그인</button>
-        <button onclick="doLogin(true)" style="min-height:44px;padding:11px 18px">새로 가입</button>
-      </div>
-      <div class="ov-sub" style="margin-top:14px">가입: 아이디 2~20자, 비밀번호 6자 이상. 가입하면 바로 로그인됩니다.</div>
+      <button class="btn-xl btn-main" onclick="doLogin(false)">로그인</button>
+      <button class="btn-xl" onclick="doLogin(true)">처음이에요 · 새로 가입</button>
+      <div class="ov-sub" style="margin:4px 0 0">가입은 아이디(2~20자)와 비밀번호(6자 이상)만 정하면 됩니다</div>
+      <button class="btn-link" onclick="skipSession()">로그인 없이 측정만 하기</button>
     </div>
     <div id="stepExercise" style="display:none">
-      <div class="ov-sub">종목은 모든 사용자가 함께 씁니다</div>
       <div class="pick" id="exList"></div>
-      <div class="addrow"><input id="exNew" type="text" maxlength="30" placeholder="새 종목 이름"><button onclick="addExercise()">추가</button></div>
+      <div class="addrow"><input id="exNew" type="text" maxlength="30" placeholder="목록에 없으면 새 종목 이름"><button onclick="addExercise()">추가</button></div>
       <div class="ov-err" id="exErr"></div>
+      <div class="ov-sub">종목 목록은 모든 사용자가 함께 씁니다</div>
     </div>
     <div id="stepAthlete" style="display:none">
-      <div class="ov-sub">선수 목록은 이 계정에서만 보입니다</div>
       <div class="pick" id="atList"></div>
       <div class="addrow"><input id="atNew" type="text" maxlength="30" placeholder="새 선수 이름"><button onclick="addAthlete()">추가</button></div>
       <div class="ov-err" id="atErr"></div>
+      <div class="ov-sub">선수 목록은 이 계정에서만 보입니다</div>
+    </div>
+    <div id="stepWeight" style="display:none">
+      <div class="wt-who" id="wtWho"></div>
+      <div class="wt-disp"><input id="wtBig" type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="0" aria-label="무게"><span class="wt-unit">kg</span></div>
+      <div class="wt-grid">
+        <button class="minus" onclick="wtAdj(-10)">−10</button><button class="minus" onclick="wtAdj(-5)">−5</button><button class="minus" onclick="wtAdj(-2.5)">−2.5</button>
+        <button onclick="wtAdj(2.5)">+2.5</button><button onclick="wtAdj(5)">+5</button><button onclick="wtAdj(10)">+10</button>
+      </div>
+      <div class="wt-pre" id="wtPre"></div>
+      <div class="wt-go"><button class="btn-xl btn-main" id="wtGo" onclick="wtDone()">측정 시작</button></div>
     </div>
   </div>
-  <div class="ov-foot">
-    <button id="sessBack" onclick="sessStep('exercise')" style="display:none">← 종목 다시 선택</button>
+  <div class="ov-foot" id="sessFoot">
+    <button id="sessBack" onclick="sessGoBack()" style="display:none"></button>
     <button id="sessLogout" onclick="doLogout()" style="display:none">로그아웃</button>
-    <button class="ghost" onclick="skipSession()">기록 없이 사용</button>
+    <button class="ghost" id="sessSkip" onclick="skipSession()">기록 없이 측정만 하기</button>
+    <button class="ghost" id="sessCancel" onclick="closeSession()" style="display:none">취소</button>
   </div>
 </div>
 
 <!-- 선수 × 종목 기록 -->
 <div class="ov" id="histOverlay">
   <div class="conn-head"><h2>Records</h2><p id="histSub"></p></div>
-  <div class="ov-body"><div id="histList"></div></div>
-  <div class="ov-foot"><button onclick="closeHistory()">닫기</button></div>
+  <div class="ov-body" id="histBody"></div>
+  <div class="ov-foot"><button onclick="closeHistory()" style="min-width:160px">닫기</button></div>
 </div>
 
 <div id="noser">
@@ -1077,6 +1177,7 @@ const MAX_BARS = 20;
 function addBar(vel) {
   if (!setReps.length) setMode0 = showMode === 1 ? 'peak' : 'mean';
   setReps.push(vel);
+  updSessBar();
   repHist.push({ vel, color: col(vel) });
   if (repHist.length > MAX_BARS) repHist.shift();
   sessN++; sessSum += vel;
@@ -1975,7 +2076,7 @@ document.addEventListener('keydown', (e) => {
     if (id === 'lgUser' || id === 'lgPass') doLogin(false);
     else if (id === 'exNew') addExercise();
     else if (id === 'atNew') addAthlete();
-    else if (id === 'wtInput') e.target.blur();
+    else if (id === 'wtBig') wtDone();
   }
   if (e.key === 'Escape') {
     closeHistory();
@@ -1985,8 +2086,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ════════════════════════════════
-//  ACCOUNT · EXERCISE · ATHLETE · RECORDS
+//  ACCOUNT · EXERCISE · ATHLETE · WEIGHT · RECORDS
 //  서버: /api (Cloudflare Pages Functions + D1). 로그인하지 않아도 측정은 그대로 된다.
+//  흐름: 로그인 → 종목 → 선수 → 무게 → 측정.  종목은 기억해 두므로 평소에는 선수 → 무게 → 측정.
 // ════════════════════════════════
 const API = '/api';
 const LS = {
@@ -1994,11 +2096,14 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
   del(k)    { try { localStorage.removeItem(k); } catch(e) {} },
 };
+const $id = (id) => document.getElementById(id);
 let acct = { token: LS.get('vt_token', null), user: LS.get('vt_user', null) };
 let sel  = LS.get('vt_sel', { exercise: null, athlete: null });   // {id,name} 둘
+let curWeight = null;                     // 이번 세트의 무게(kg). null = 무게 없음
 let setReps = [], setMode0 = 'peak';      // 이번 세트의 rep 속도 (차트의 repHist 는 20개에서 잘리므로 따로 둔다)
-let discardOnLeave = false, sessAfterStart = false, sessSkipped = false;
+let discardOnLeave = false, sessSkipped = false, sessStepNow = 'login', weightOnly = false, pendingEx = null;
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtKg = (w) => (w === null || w === undefined) ? '무게 없음' : (Math.round(w * 10) / 10) + ' kg';
 
 async function api(path, method, body) {
   const opt = { method: method || 'GET', headers: {} };
@@ -2016,90 +2121,123 @@ async function api(path, method, body) {
 function setAcct(token, user) {
   acct = { token, user };
   if (token) { LS.set('vt_token', token); LS.set('vt_user', user); } else { LS.del('vt_token'); LS.del('vt_user'); }
-  updSessChip();
+  updSessBar();
 }
+const wtKey = () => sel.athlete && sel.exercise ? sel.athlete.id + '_' + sel.exercise.id : '';
 function setSel(exercise, athlete) {
   sel = { exercise, athlete };
   LS.set('vt_sel', sel);
+  const m = LS.get('vt_wts', {});
+  curWeight = wtKey() in m ? m[wtKey()] : null;
   if (typeof romClear === 'function') romClear();   // 바운스 필터가 있으면 기준 초기화
-  updSessChip();
+  updSessBar();
+}
+function setWeight(w) {
+  curWeight = w;
+  if (wtKey()) { const m = LS.get('vt_wts', {}); m[wtKey()] = w; LS.set('vt_wts', m); }
+  updSessBar();
 }
 function sessReady() { return !!(acct.token && sel.exercise && sel.athlete); }
-function updSessChip() {
-  const c = document.getElementById('sessChip');
-  c.textContent = sessReady() ? sel.exercise.name + ' · ' + sel.athlete.name
-                 : acct.token ? '종목 · 선수 선택' : '로그인 / 기록 저장';
-  document.getElementById('wtWrap').style.display  = sessReady() ? '' : 'none';
-  document.getElementById('histBtn').style.display = sessReady() ? '' : 'none';
+function updSessBar() {
+  const ready = sessReady();
+  $id('sbGuest').style.display = ready ? 'none' : '';
+  $id('sbReady').style.display = ready ? '' : 'none';
+  $id('sbGuestBtn').textContent = acct.token ? '종목 · 선수를 선택하세요' : '로그인하고 선수별 기록 저장하기';
+  if (!ready) return;
+  $id('sbWho').innerHTML  = `<small>${esc(sel.exercise.name)} · 선수 바꾸기</small><span>${esc(sel.athlete.name)}</span>`;
+  $id('sbWt').innerHTML   = `<small>무게 바꾸기</small><span>${esc(fmtKg(curWeight))}</span>`;
+  $id('sbSave').innerHTML = `<small>세트 저장 · 다음 세트</small><span>${setReps.length}회</span>`;
+  $id('sbSave').classList.toggle('has', setReps.length > 0);
 }
 
 // ── 화면 전환 ──
 function sessStep(step) {
-  document.getElementById('stepLogin').style.display    = step === 'login'    ? '' : 'none';
-  document.getElementById('stepExercise').style.display = step === 'exercise' ? '' : 'none';
-  document.getElementById('stepAthlete').style.display  = step === 'athlete'  ? '' : 'none';
-  document.getElementById('sessBack').style.display     = step === 'athlete'  ? '' : 'none';
-  document.getElementById('sessLogout').style.display   = step === 'login'    ? 'none' : '';
-  document.getElementById('sessTitle').textContent = step === 'login' ? 'Sign in' : step === 'exercise' ? 'Exercise' : 'Athlete';
-  document.getElementById('sessSub').textContent =
-    step === 'login' ? '로그인하면 선수별·종목별 기록이 저장됩니다'
-    : step === 'exercise' ? (acct.user ? acct.user.username + ' · 종목을 선택하세요' : '종목을 선택하세요')
-    : (pendingEx ? pendingEx.name + ' · 선수를 선택하세요' : '선수를 선택하세요');
+  sessStepNow = step;
+  for (const [id, s] of [['stepLogin','login'],['stepExercise','exercise'],['stepAthlete','athlete'],['stepWeight','weight']])
+    $id(id).style.display = step === s ? '' : 'none';
+  $id('sessHead').style.display = step === 'login' ? 'none' : '';
+  $id('sessBody').classList.toggle('center', step === 'login' || step === 'weight');
+  $id('sessFoot').style.display = step === 'login' ? 'none' : '';
+  $id('sessTitle').textContent = step === 'exercise' ? 'Exercise' : step === 'athlete' ? 'Athlete' : 'Weight';
+  $id('sessSub').textContent =
+    step === 'exercise' ? '어떤 종목을 측정하나요?'
+    : step === 'athlete' ? (pendingEx ? pendingEx.name + ' · 누가 운동하나요?' : '누가 운동하나요?')
+    : '이번 세트의 무게를 정하세요';
+  const back = $id('sessBack');
+  back.style.display = (step === 'athlete' || (step === 'weight' && !weightOnly)) ? '' : 'none';
+  back.textContent = step === 'athlete' ? '← 종목 바꾸기' : '← 선수 바꾸기';
+  $id('sessLogout').style.display = (step === 'exercise' || step === 'athlete') ? '' : 'none';
+  $id('sessSkip').style.display   = (step === 'exercise' || step === 'athlete') ? '' : 'none';
+  $id('sessCancel').style.display = (step === 'weight' && weightOnly) ? '' : 'none';
   if (step === 'exercise') loadExercises();
   if (step === 'athlete')  loadAthletes();
+  if (step === 'weight')   showWeight();
 }
-let pendingEx = null;
+function sessGoBack() { sessStep(sessStepNow === 'weight' ? 'athlete' : 'exercise'); }
 function openSession(fromStart) {
-  sessAfterStart = !!fromStart;
   if (fromStart && sessSkipped) return finishSession();
   saveSet();                                   // 선수·종목을 바꾸기 전에 지금 세트를 저장
+  weightOnly = false;
   pendingEx = sel.exercise;
-  document.getElementById('sessOverlay').classList.add('show');
-  sessStep(acct.token ? 'exercise' : 'login');
+  $id('sessOverlay').classList.add('show');
+  // 종목은 기억해 둔다 → 평소에는 선수 고르기부터
+  sessStep(!acct.token ? 'login' : pendingEx ? 'athlete' : 'exercise');
 }
+function openWeight() {                          // 측정 화면에서 무게만 바꿀 때
+  if (!sessReady()) return openSession();
+  saveSet();                                   // 지금까지의 rep 은 이전 무게로 저장
+  weightOnly = true;
+  $id('sessOverlay').classList.add('show');
+  sessStep('weight');
+}
+function closeSession() { $id('sessOverlay').classList.remove('show'); }
 function finishSession() {
-  document.getElementById('sessOverlay').classList.remove('show');
-  updSessChip();
+  closeSession();
+  updSessBar();
   if (!connected && !bleConnected) openConnect();
 }
 function skipSession() { sessSkipped = true; finishSession(); }
 
 // ── 로그인 ──
 async function doLogin(signup) {
-  const u = document.getElementById('lgUser').value.trim(), p = document.getElementById('lgPass').value;
-  const errEl = document.getElementById('lgErr');
+  const u = $id('lgUser').value.trim(), p = $id('lgPass').value;
+  const errEl = $id('lgErr');
   if (!u || !p) { errEl.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
   errEl.textContent = signup ? '가입하는 중…' : '로그인하는 중…';
   try {
     const d = await api(signup ? '/signup' : '/login', 'POST', { username: u, password: p });
+    const sameUser = acct.user && LS.get('vt_last_user', null) === d.user.id;
     setAcct(d.token, d.user);
-    document.getElementById('lgPass').value = '';
+    if (LS.get('vt_last_user', null) !== d.user.id) setSel(sel.exercise, null);   // 다른 계정의 선수 선택은 지운다
+    LS.set('vt_last_user', d.user.id);
+    $id('lgPass').value = '';
     errEl.textContent = '';
     flushQueue();
-    sessStep('exercise');
+    pendingEx = sel.exercise;
+    sessStep(pendingEx ? 'athlete' : 'exercise');
   } catch(e) { errEl.textContent = e.message; }
 }
 async function doLogout() {
   try { await api('/logout', 'POST', {}); } catch(e) {}
-  setAcct(null, null); setSel(null, null);
+  setAcct(null, null); setSel(sel.exercise, null);
   sessStep('login');
 }
 
 // ── 종목 ──
 async function loadExercises() {
-  const box = document.getElementById('exList'), errEl = document.getElementById('exErr');
+  const box = $id('exList'), errEl = $id('exErr');
   errEl.textContent = '';
   try {
     const d = await api('/exercises');
     box.innerHTML = d.exercises.map((x) =>
-      `<div class="pick-item${sel.exercise && sel.exercise.id === x.id ? ' sel' : ''}"><button class="pk" data-id="${x.id}">${esc(x.name)}</button></div>`).join('')
-      || '<div class="hist-empty">등록된 종목이 없습니다</div>';
+      `<div class="pick-item${pendingEx && pendingEx.id === x.id ? ' sel' : ''}"><button class="pk" data-id="${x.id}">${esc(x.name)}</button></div>`).join('')
+      || '<div class="pick-empty">등록된 종목이 없습니다. 아래에서 추가하세요.</div>';
     box.querySelectorAll('.pk').forEach((b) => b.onclick = () => pickExercise({ id: +b.dataset.id, name: b.textContent }));
   } catch(e) { if (e.status === 401) return sessStep('login'); errEl.textContent = e.message; }
 }
 function pickExercise(x) { pendingEx = x; sessStep('athlete'); }
 async function addExercise() {
-  const inp = document.getElementById('exNew'), errEl = document.getElementById('exErr');
+  const inp = $id('exNew'), errEl = $id('exErr');
   const name = inp.value.trim(); if (!name) return;
   try { const d = await api('/exercises', 'POST', { name }); inp.value = ''; pickExercise(d.exercise); }
   catch(e) { errEl.textContent = e.message; }
@@ -2107,25 +2245,25 @@ async function addExercise() {
 
 // ── 선수 ──
 async function loadAthletes() {
-  const box = document.getElementById('atList'), errEl = document.getElementById('atErr');
+  const box = $id('atList'), errEl = $id('atErr');
   errEl.textContent = '';
   try {
     const d = await api('/athletes');
     box.innerHTML = d.athletes.map((a) =>
-      `<div class="pick-item${sel.athlete && sel.athlete.id === a.id ? ' sel' : ''}"><button class="pk" data-id="${a.id}">${esc(a.name)}</button><button class="del" data-id="${a.id}" title="선수 삭제">✕</button></div>`).join('')
-      || '<div class="hist-empty">아래에서 선수를 추가하세요</div>';
+      `<div class="pick-item${sel.athlete && sel.athlete.id === a.id ? ' sel' : ''}"><button class="pk" data-id="${a.id}">${esc(a.name)}</button><button class="del" data-id="${a.id}" title="선수 삭제" aria-label="선수 삭제">✕</button></div>`).join('')
+      || '<div class="pick-empty">아직 선수가 없습니다. 아래에 이름을 적고 추가하세요.</div>';
     box.querySelectorAll('.pk').forEach((b) => b.onclick = () => pickAthlete({ id: +b.dataset.id, name: b.textContent }));
     box.querySelectorAll('.del').forEach((b) => b.onclick = () => delAthlete(+b.dataset.id, b.previousSibling.textContent));
   } catch(e) { if (e.status === 401) return sessStep('login'); errEl.textContent = e.message; }
 }
 function pickAthlete(a) {
   setSel(pendingEx, a);
-  finishSession();
+  sessStep('weight');                          // 선수를 고르면 바로 무게 화면
 }
 async function addAthlete() {
-  const inp = document.getElementById('atNew'), errEl = document.getElementById('atErr');
+  const inp = $id('atNew'), errEl = $id('atErr');
   const name = inp.value.trim(); if (!name) return;
-  try { await api('/athletes', 'POST', { name }); inp.value = ''; loadAthletes(); }
+  try { const d = await api('/athletes', 'POST', { name }); inp.value = ''; pickAthlete(d.athlete); }
   catch(e) { errEl.textContent = e.message; }
 }
 async function delAthlete(id, name) {
@@ -2134,19 +2272,55 @@ async function delAthlete(id, name) {
     await api('/athletes/' + id, 'DELETE');
     if (sel.athlete && sel.athlete.id === id) setSel(sel.exercise, null);
     loadAthletes();
-  } catch(e) { document.getElementById('atErr').textContent = e.message; }
+  } catch(e) { $id('atErr').textContent = e.message; }
+}
+
+// ── 무게 ── 큰 숫자 + 큰 버튼. 지난번 무게를 먼저 보여 준다.
+function wtRead() {
+  const v = parseFloat($id('wtBig').value);
+  return isFinite(v) && v > 0 ? Math.min(1000, Math.round(v * 10) / 10) : null;
+}
+function wtShowVal(w) { $id('wtBig').value = (w === null || w === undefined) ? '' : String(Math.round(w * 10) / 10); }
+function wtAdj(d) { wtShowVal(Math.max(0, Math.min(1000, (wtRead() || 0) + d)) || null); }
+async function showWeight() {
+  $id('wtWho').innerHTML = `<b>${esc(sel.athlete.name)}</b> · ${esc(sel.exercise.name)}`;
+  $id('wtGo').textContent = weightOnly ? '이 무게로 계속' : '측정 시작';
+  wtShowVal(curWeight);
+  const pre = $id('wtPre');
+  pre.innerHTML = '';
+  const key = wtKey();
+  try {
+    const d = await api(`/records?athlete=${sel.athlete.id}&exercise=${sel.exercise.id}`);
+    if (key !== wtKey() || sessStepNow !== 'weight') return;        // 그 사이 다른 선수로 넘어갔다
+    const recent = [];
+    for (const r of d.records) if (r.weight_kg !== null && !recent.includes(r.weight_kg)) { recent.push(r.weight_kg); if (recent.length >= 5) break; }
+    if (curWeight === null && recent.length && $id('wtBig').value === '') wtShowVal(recent[0]);   // 처음이면 지난번 무게
+    pre.innerHTML = (recent.length ? '<span class="lbl">최근 무게</span>' : '') +
+      recent.map((w) => `<button data-w="${w}">${w}</button>`).join('') + '<button data-w="">무게 없음</button>';
+    pre.querySelectorAll('button').forEach((b) => b.onclick = () => wtShowVal(b.dataset.w === '' ? null : +b.dataset.w));
+  } catch(e) {
+    pre.innerHTML = '<button data-w="">무게 없음</button>';
+    pre.querySelector('button').onclick = () => wtShowVal(null);
+  }
+}
+function wtDone() {
+  setWeight(wtRead());
+  if (weightOnly) { weightOnly = false; closeSession(); } else finishSession();
 }
 
 // ── 기록 저장 ── 세트 단위. 전송에 실패하면 기기에 보관했다가 다음에 다시 보낸다.
+function queueSet(reps) {
+  const q = LS.get('vt_queue', []);
+  q.push({ athlete_id: sel.athlete.id, exercise_id: sel.exercise.id, weight_kg: curWeight,
+           mode: setMode0, reps, client_ts: Math.floor(Date.now() / 1000), user_id: acct.user && acct.user.id });
+  LS.set('vt_queue', q);
+}
 function saveSet() {
   if (!setReps.length) return;
   const reps = setReps.slice(); setReps = [];
+  updSessBar();
   if (!sessReady()) return;
-  const w = parseFloat(document.getElementById('wtInput').value);
-  const q = LS.get('vt_queue', []);
-  q.push({ athlete_id: sel.athlete.id, exercise_id: sel.exercise.id, weight_kg: isFinite(w) ? w : null,
-           mode: setMode0, reps, client_ts: Math.floor(Date.now() / 1000), user_id: acct.user && acct.user.id });
-  LS.set('vt_queue', q);
+  queueSet(reps);
   flushQueue(true);
 }
 let flushing = false;
@@ -2165,50 +2339,172 @@ async function flushQueue(notify) {
       }
       q = LS.get('vt_queue', []); q.shift(); LS.set('vt_queue', q);
     }
-    if (sent && notify) showNoser(`${sel.athlete ? esc(sel.athlete.name) + ' · ' : ''}세트 ${sent}개를 기록에 저장했습니다.`, 'Saved', 'info');
+    if (sent && notify) showNoser(`${sel.athlete ? esc(sel.athlete.name) + ' · ' : ''}세트를 기록에 저장했습니다.`, 'Saved', 'info');
   } finally { flushing = false; }
 }
 // 창을 닫을 때 남은 세트를 보관한다 (Reset 버튼은 버림). 실제 전송은 다음 접속 때 flushQueue 가 한다.
 window.addEventListener('pagehide', () => {
   if (discardOnLeave || !setReps.length || !sessReady()) return;
-  const w = parseFloat(document.getElementById('wtInput').value);
-  const q = LS.get('vt_queue', []);
-  q.push({ athlete_id: sel.athlete.id, exercise_id: sel.exercise.id, weight_kg: isFinite(w) ? w : null,
-           mode: setMode0, reps: setReps.slice(), client_ts: Math.floor(Date.now() / 1000), user_id: acct.user && acct.user.id });
-  LS.set('vt_queue', q); setReps = [];
+  queueSet(setReps.slice()); setReps = [];
 });
 
-// ── 기록 보기·삭제 ──
-function fmtDate(ts) {
-  const d = new Date(ts * 1000), z = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
-}
+// ── 기록 보기 ── 요약 카드 + 그래프 + 표
+let histData = [], histTab = LS.get('vt_htab', 'graph');
+const z2 = (n) => String(n).padStart(2, '0');
+const dayOf  = (ts) => { const d = new Date(ts * 1000); return `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}`; };
+const timeOf = (ts) => { const d = new Date(ts * 1000); return `${z2(d.getHours())}:${z2(d.getMinutes())}`; };
+const lossOf = (reps) => { const mx = Math.max.apply(null, reps); return mx > 0 ? (mx - reps[reps.length - 1]) / mx * 100 : 0; };
+
 async function openHistory() {
   if (!sessReady()) return openSession();
-  document.getElementById('histOverlay').classList.add('show');
-  document.getElementById('histSub').textContent = sel.athlete.name + ' · ' + sel.exercise.name;
-  const box = document.getElementById('histList');
-  box.innerHTML = '<div class="hist-empty">불러오는 중…</div>';
+  $id('histOverlay').classList.add('show');
+  $id('histSub').textContent = sel.athlete.name + ' · ' + sel.exercise.name;
+  $id('histBody').innerHTML = '<div class="hist-empty">불러오는 중…</div>';
   try {
     await flushQueue();
     const d = await api(`/records?athlete=${sel.athlete.id}&exercise=${sel.exercise.id}`);
-    box.innerHTML = d.records.map((r) => `
-      <div class="hist-row">
-        <div class="hist-top">${fmtDate(r.created_at)} · ${r.weight_kg === null ? '무게 미입력' : r.weight_kg + ' kg'} · ${r.rep_count}회 ·
-          최고 <b>${r.best.toFixed(2)}</b> · 평균 ${r.avg.toFixed(2)} m/s <span style="color:var(--tx3)">(${r.mode === 'mean' ? 'mean' : 'peak'})</span></div>
-        <div class="hist-reps">${r.reps.map((v) => v.toFixed(2)).join('  ')}</div>
-        <button class="hist-del" data-id="${r.id}" title="이 기록 삭제">삭제</button>
-      </div>`).join('') || '<div class="hist-empty">아직 기록이 없습니다.<br>측정한 뒤 New Set 을 누르면 세트가 저장됩니다.</div>';
-    box.querySelectorAll('.hist-del').forEach((b) => b.onclick = () => delRecord(+b.dataset.id));
-  } catch(e) { box.innerHTML = `<div class="hist-empty">${esc(e.message)}</div>`; }
+    histData = d.records;                      // 최신이 먼저
+    renderHistory();
+  } catch(e) { $id('histBody').innerHTML = `<div class="hist-empty">${esc(e.message)}</div>`; }
 }
-function closeHistory() { document.getElementById('histOverlay').classList.remove('show'); }
+function closeHistory() { $id('histOverlay').classList.remove('show'); }
+function setHistTab(t) { histTab = t; LS.set('vt_htab', t); renderHistory(); }
+
+function renderHistory() {
+  const box = $id('histBody');
+  if (!histData.length) {
+    box.innerHTML = '<div class="hist-empty">아직 기록이 없습니다.<br>측정한 뒤 <b>세트 저장</b>을 누르면 여기에 쌓입니다.</div>';
+    return;
+  }
+  const top = histData.reduce((a, b) => (b.best > a.best ? b : a));
+  const totalReps = histData.reduce((n, r) => n + r.rep_count, 0);
+  const days = new Set(histData.map((r) => dayOf(r.created_at))).size;
+  let html = `
+    <div class="h-cards">
+      <div class="h-card"><small>최고 속도</small><b class="acc">${top.best.toFixed(2)}</b><span>m/s${top.weight_kg !== null ? ' · ' + top.weight_kg + ' kg' : ''}</span></div>
+      <div class="h-card"><small>최근 훈련</small><b>${dayOf(histData[0].created_at).slice(5)}</b><span>${esc(fmtKg(histData[0].weight_kg))}</span></div>
+      <div class="h-card"><small>저장된 세트</small><b>${histData.length}</b><span>세트 · ${days}일</span></div>
+      <div class="h-card"><small>총 반복</small><b>${totalReps}</b><span>회</span></div>
+    </div>
+    <div class="h-tabs">
+      <button class="${histTab === 'graph' ? 'sel' : ''}" onclick="setHistTab('graph')">그래프</button>
+      <button class="${histTab === 'table' ? 'sel' : ''}" onclick="setHistTab('table')">표</button>
+    </div>`;
+  if (histTab === 'graph') {
+    html += `
+      <div class="h-chart"><h3>세트별 속도 변화</h3><p>왼쪽이 오래된 세트, 오른쪽이 최근 세트입니다. 점 위의 숫자는 무게(kg)입니다.</p>
+        <canvas id="hcTrend"></canvas>
+        <div class="h-legend"><span><i style="background:var(--acc)"></i>세트 최고 속도</span><span><i style="background:var(--tx3)"></i>세트 평균 속도</span></div></div>
+      <div class="h-chart"><h3>무게별 속도</h3><p>무게가 올라갈수록 속도가 얼마나 떨어지는지 보여 줍니다. 점 하나가 세트 하나입니다.</p>
+        <canvas id="hcLoad"></canvas>
+        <div class="h-legend"><span><i style="background:var(--acc)"></i>세트 최고 속도</span><span><i style="background:var(--tx2)"></i>추세선</span></div></div>`;
+  } else {
+    let rows = '', lastDay = '';
+    for (const r of histData) {
+      const day = dayOf(r.created_at);
+      if (day !== lastDay) { rows += `<tr class="day"><td colspan="8">${day}</td></tr>`; lastDay = day; }
+      rows += `<tr>
+        <td>${timeOf(r.created_at)}</td><td>${r.weight_kg === null ? '—' : r.weight_kg + ' kg'}</td><td>${r.rep_count}회</td>
+        <td class="best">${r.best.toFixed(2)}</td><td>${r.avg.toFixed(2)}</td><td>${lossOf(r.reps).toFixed(0)}%</td>
+        <td class="reps l">${r.reps.map((v) => v.toFixed(2)).join('  ')}</td>
+        <td><button class="h-del" data-id="${r.id}">삭제</button></td></tr>`;
+    }
+    html += `<div class="h-tblwrap"><table class="h-tbl"><thead><tr>
+      <th>시각</th><th>무게</th><th>횟수</th><th>최고 m/s</th><th>평균 m/s</th><th>속도 저하</th><th class="l">반복별 속도 (m/s)</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+      <div class="ov-sub" style="margin-top:10px">속도 저하 = 세트에서 가장 빨랐던 반복 대비 마지막 반복이 느려진 비율 · 표시 방식(${histData[0].mode === 'mean' ? 'mean' : 'peak'})은 저장할 때의 설정입니다</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.h-del').forEach((b) => b.onclick = () => delRecord(+b.dataset.id));
+  if (histTab === 'graph') requestAnimationFrame(drawHistCharts);
+}
 async function delRecord(id) {
-  if (!confirm('이 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
-  try { await api('/records/' + id, 'DELETE'); openHistory(); }
+  if (!confirm('이 세트 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+  try { await api('/records/' + id, 'DELETE'); histData = histData.filter((r) => r.id !== id); renderHistory(); }
   catch(e) { showNoser(esc(e.message), 'Delete failed'); }
 }
-updSessChip();
+
+// 캔버스 준비: 화면 배율에 맞춰 선명하게
+function hcSetup(cv) {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  return { g, W, H, c: { acc: v('--acc'), tx1: v('--tx1'), tx2: v('--tx2'), tx3: v('--tx3'), line: v('--line-soft') || v('--line') } };
+}
+function hcAxisY(k, pad, maxV) {
+  const { g, W, H, c } = k, step = maxV > 2.4 ? 1 : maxV > 1.2 ? 0.5 : 0.25;
+  g.font = '11px JetBrains Mono, monospace'; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (let v = 0; v <= maxV + 1e-9; v += step) {
+    const y = pad.t + (H - pad.t - pad.b) * (1 - v / maxV);
+    g.strokeStyle = c.line; g.lineWidth = 1; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke();
+    g.fillStyle = c.tx3; g.fillText(v.toFixed(step < 0.5 ? 2 : 1), pad.l - 6, y);
+  }
+}
+function drawHistCharts() {
+  const tr = $id('hcTrend'), ld = $id('hcLoad');
+  if (!tr || !ld || !histData.length) return;
+  const recs = histData.slice().reverse();          // 오래된 것부터
+  // ── ① 세트별 속도 변화 ──
+  {
+    const show = recs.slice(-40), k = hcSetup(tr), { g, W, H, c } = k, pad = { l: 40, r: 14, t: 22, b: 26 };
+    const maxV = Math.max(0.5, Math.max.apply(null, show.map((r) => r.best)) * 1.18);
+    hcAxisY(k, pad, maxV);
+    const n = show.length, cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const X = (i) => pad.l + (n === 1 ? cw / 2 : cw * i / (n - 1)), Y = (v) => pad.t + ch * (1 - v / maxV);
+    const line = (key, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath();
+      show.forEach((r, i) => i ? g.lineTo(X(i), Y(r[key])) : g.moveTo(X(i), Y(r[key]))); g.stroke(); };
+    line('avg', c.tx3, 1.5); line('best', c.acc, 2.5);
+    g.textAlign = 'center';
+    let lastDay = '', lastLabelX = -99;
+    show.forEach((r, i) => {
+      g.fillStyle = c.tx3; g.beginPath(); g.arc(X(i), Y(r.avg), 2.5, 0, 6.3); g.fill();
+      g.fillStyle = c.acc; g.beginPath(); g.arc(X(i), Y(r.best), 4.5, 0, 6.3); g.fill();
+      if (r.weight_kg !== null && (n <= 16 || i % Math.ceil(n / 16) === 0)) {
+        g.fillStyle = c.tx1; g.font = '11px Inter, sans-serif'; g.textBaseline = 'bottom'; g.fillText(String(r.weight_kg), X(i), Y(r.best) - 7);
+      }
+      const day = dayOf(r.created_at).slice(5);
+      if (day !== lastDay && X(i) - lastLabelX > 38) {      // 날짜가 바뀌는 곳에만 x축 라벨
+        g.fillStyle = c.tx3; g.font = '11px JetBrains Mono, monospace'; g.textBaseline = 'top'; g.fillText(day, X(i), H - pad.b + 7);
+        lastLabelX = X(i);
+      }
+      lastDay = day;
+    });
+  }
+  // ── ② 무게별 속도 ──
+  {
+    const pts = recs.filter((r) => r.weight_kg !== null), k = hcSetup(ld), { g, W, H, c } = k, pad = { l: 40, r: 18, t: 16, b: 30 };
+    const ws = [...new Set(pts.map((r) => r.weight_kg))].sort((a, b) => a - b);
+    if (ws.length < 2) {
+      g.fillStyle = c.tx3; g.font = '14px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('무게가 두 가지 이상 기록되면 여기에 표시됩니다', W / 2, H / 2);
+      return;
+    }
+    const maxV = Math.max(0.5, Math.max.apply(null, pts.map((r) => r.best)) * 1.15);
+    hcAxisY(k, pad, maxV);
+    const span = ws[ws.length - 1] - ws[0], x0 = ws[0] - span * 0.08, x1 = ws[ws.length - 1] + span * 0.08;
+    const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const X = (w) => pad.l + cw * (w - x0) / (x1 - x0), Y = (v) => pad.t + ch * (1 - v / maxV);
+    // 추세선 (최소제곱)
+    const n = pts.length, sx = pts.reduce((a, r) => a + r.weight_kg, 0), sy = pts.reduce((a, r) => a + r.best, 0);
+    const sxx = pts.reduce((a, r) => a + r.weight_kg * r.weight_kg, 0), sxy = pts.reduce((a, r) => a + r.weight_kg * r.best, 0);
+    const den = n * sxx - sx * sx;
+    if (den > 1e-9) {
+      const m = (n * sxy - sx * sy) / den, b = (sy - m * sx) / n, f = (w) => Math.max(0, Math.min(maxV, m * w + b));
+      g.strokeStyle = c.tx2; g.lineWidth = 1.5; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(X(x0), Y(f(x0))); g.lineTo(X(x1), Y(f(x1))); g.stroke(); g.setLineDash([]);
+    }
+    g.fillStyle = c.acc; g.globalAlpha = 0.85;
+    pts.forEach((r) => { g.beginPath(); g.arc(X(r.weight_kg), Y(r.best), 5, 0, 6.3); g.fill(); });
+    g.globalAlpha = 1;
+    g.fillStyle = c.tx3; g.font = '11px JetBrains Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+    let lastX = -99;
+    ws.forEach((w) => { if (X(w) - lastX > 34) { g.fillText(w + 'kg', X(w), H - pad.b + 8); lastX = X(w); } });
+  }
+}
+window.addEventListener('resize', () => { if ($id('histOverlay').classList.contains('show') && histTab === 'graph') drawHistCharts(); });
+
+{ const m = LS.get('vt_wts', {}); if (wtKey() in m) curWeight = m[wtKey()]; }
+updSessBar();
 if (acct.token) api('/me').then(() => flushQueue()).catch(() => {});
 
 // ════════════════════════════════
