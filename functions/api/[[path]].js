@@ -25,6 +25,9 @@ let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  // 나중에 추가된 열. 이미 있으면 오류가 나므로 무시한다.
+  //   side: 장비 2대로 한 선수의 좌우를 잴 때 'L' / 'R', 그 밖에는 NULL
+  try { await db.prepare('ALTER TABLE records ADD COLUMN side TEXT').run(); } catch (e) {}
   const n = await db.prepare('SELECT COUNT(*) AS n FROM exercises').first('n');
   if (!n) {
     const t = now();
@@ -162,7 +165,7 @@ export async function onRequest({ request, env, params }) {
       const athleteId = toId(q.get('athlete')), exerciseId = toId(q.get('exercise'));
       if (!athleteId || !exerciseId) return fail(400, '선수와 종목을 지정하세요.');
       const r = await db.prepare(
-        'SELECT id, weight_kg, mode, reps, rep_count, best, avg, created_at FROM records WHERE user_id = ? AND athlete_id = ? AND exercise_id = ? ORDER BY created_at DESC, id DESC LIMIT 300')
+        'SELECT id, weight_kg, mode, side, reps, rep_count, best, avg, created_at FROM records WHERE user_id = ? AND athlete_id = ? AND exercise_id = ? ORDER BY created_at DESC, side, id DESC LIMIT 300')
         .bind(user.id, athleteId, exerciseId).all();
       return json({ records: r.results.map((x) => ({ ...x, reps: JSON.parse(x.reps) })) });
     }
@@ -176,17 +179,18 @@ export async function onRequest({ request, env, params }) {
       const w = Number(body.weight_kg);
       const weight = Number.isFinite(w) && w >= 0 && w <= 1000 ? Math.round(w * 10) / 10 : null;
       const mode = body.mode === 'mean' ? 'mean' : 'peak';
+      const side = body.side === 'L' || body.side === 'R' ? body.side : null;
       const round3 = (v) => Math.round(v * 1000) / 1000;
       const rr = reps.map(round3);
       const best = Math.max(...rr), avg = round3(rr.reduce((a, b) => a + b, 0) / rr.length);
       // 같은 세트를 두 번 보내도(재전송) 한 번만 저장되도록 client_ts 를 created_at 으로 쓴다
       const ts = Number.isInteger(body.client_ts) && Math.abs(body.client_ts - now()) < 30 * 86400 ? body.client_ts : now();
-      const dup = await db.prepare('SELECT id FROM records WHERE user_id = ? AND athlete_id = ? AND exercise_id = ? AND created_at = ? AND reps = ?')
-        .bind(user.id, athleteId, exerciseId, ts, JSON.stringify(rr)).first();
+      const dup = await db.prepare('SELECT id FROM records WHERE user_id = ? AND athlete_id = ? AND exercise_id = ? AND created_at = ? AND reps = ? AND side IS ?')
+        .bind(user.id, athleteId, exerciseId, ts, JSON.stringify(rr), side).first();
       if (dup) return json({ id: dup.id, duplicate: true });
       const res = await db.prepare(
-        'INSERT INTO records (user_id, athlete_id, exercise_id, weight_kg, mode, reps, rep_count, best, avg, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(user.id, athleteId, exerciseId, weight, mode, JSON.stringify(rr), rr.length, best, avg, ts).run();
+        'INSERT INTO records (user_id, athlete_id, exercise_id, weight_kg, mode, side, reps, rep_count, best, avg, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(user.id, athleteId, exerciseId, weight, mode, side, JSON.stringify(rr), rr.length, best, avg, ts).run();
       return json({ id: res.meta.last_row_id });
     }
     m = path.match(/^\/records\/(\d+)$/);
