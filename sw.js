@@ -28,6 +28,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  // 서버 API 는 캐시하지 않는다 (계정별 선수·기록이 기기에 남거나 오래된 목록이 보이는 것을 막음)
+  if (url.pathname.startsWith('/api/')) return;
 
   e.respondWith(
     fetch(e.request)
