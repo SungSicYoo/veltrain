@@ -452,7 +452,9 @@ main{
 .ov{position:fixed;inset:0;background:var(--bg0);z-index:600;display:none;flex-direction:column;}
 .ov.show{display:flex;}
 .ov-body{flex:1;overflow:auto;padding:6px 20px 24px;width:100%;max-width:860px;margin:0 auto;}
-.ov-body.center{display:flex;flex-direction:column;justify-content:center;}
+/* 세로 가운데 정렬. justify-content 대신 auto 여백을 쓴다 — 내용이 길어 넘칠 때 위쪽이 잘리지 않고 스크롤된다 */
+.ov-body.center{display:flex;flex-direction:column;}
+.ov-body.center>div{margin-top:auto;margin-bottom:auto;width:100%;}
 .ov-foot{flex-shrink:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg2);}
 .ov-foot button{min-height:52px;font-size:15px;padding:10px 22px;}
 .ov-err{min-height:22px;color:var(--ora);font-size:14px;text-align:center;margin:8px 0;}
@@ -469,7 +471,7 @@ main{
 .btn-link:hover{color:var(--tx1);border:none;}
 
 /* 로그인 — 화면 가운데 카드 */
-.login-card{width:100%;max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.login-card{width:100%;max-width:400px;margin:auto!important;display:flex;flex-direction:column;gap:12px;}
 .login-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,13vw,76px);letter-spacing:8px;color:var(--acc);
   text-shadow:0 0 40px var(--acc-glow);text-align:center;line-height:1;}
 .login-tag{text-align:center;color:var(--tx2);font-size:15px;margin-bottom:10px;}
@@ -620,7 +622,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.9-dev · USB / BLE</div>
+  <div class="ver">v2.10-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -791,7 +793,7 @@ main{
 <!-- 로그인 → 종목 → 선수 → 무게 -->
 <div class="ov" id="sessOverlay">
   <div class="conn-head" id="sessHead"><h2 id="sessTitle">Exercise</h2><p id="sessSub"></p></div>
-  <div class="ov-body" id="sessBody">
+  <div class="ov-body center" id="sessBody">
     <div id="stepLogin" class="login-card">
       <div class="login-logo">VelTrain</div>
       <div class="login-tag">로그인하면 선수별·종목별 기록이 저장됩니다</div>
@@ -2204,7 +2206,6 @@ function sessStep(step) {
   for (const [id, s] of [['stepLogin','login'],['stepExercise','exercise'],['stepAthlete','athlete'],['stepWeight','weight']])
     $id(id).style.display = step === s ? '' : 'none';
   $id('sessHead').style.display = step === 'login' ? 'none' : '';
-  $id('sessBody').classList.toggle('center', step === 'login' || step === 'weight');
   $id('sessFoot').style.display = step === 'login' ? 'none' : '';
   $id('sessTitle').textContent = step === 'exercise' ? 'Exercise' : step === 'athlete' ? 'Athlete' : 'Weight';
   $id('sessSub').textContent =
