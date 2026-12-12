@@ -504,7 +504,7 @@ main{
   <h1>VelTrain</h1>
   <div class="tagline">Velocity Based Training</div>
   <button class="btn-start" onclick="startApp()">Start Session</button>
-  <div class="ver">v2.6 · USB / BLE</div>
+  <div class="ver">v2.7-dev · USB / BLE</div>
 </div>
 
 <header>
@@ -705,6 +705,8 @@ const CFG = {
   OVERFLOW_THR:40000, OVERFLOW_WRAP:65536,
   MIN_LIFT:6.0, MIN_PEAK_VEL:0.10, MIN_REP_TIME:0.10,
   PEAK_HW:2, DESC_N:2, VEL_MAX:1.5,
+  PEAK_FULL_N:10,    // rep 샘플 수가 이 값 이상(≈0.5s)이면 PEAK_HW 그대로 평균 (기존 보정 유지)
+  PEAK_MID_N:6,      // 이 값 이상(≈0.3s)이면 앞뒤 1샘플, 그보다 짧으면 최고 샘플 하나만 사용
   DESC_FAST:0.15,    // 이 속도(m/s) 이상 하강하면 1샘플만에 최고점 판정
   ASC_FAST:0.15,     // 이 속도(m/s) 이상 상승하면 1샘플만에 새 rep 시작
   ASC_N:2,           // 느린 상승은 연속 2샘플 확인 후 rep 시작
@@ -860,11 +862,18 @@ function parseRaw(raw) {
 // ════════════════════════════════
 function repReset()   { repV = [0]; repL = [0]; }
 function repAdd(v, l) { repV.push(v); repL.push(l); }
+// 최고 속도 = 가장 빠른 샘플 주변의 평균.
+// 샘플 간격이 50ms 라 PEAK_HW=2 는 0.25초 평균이다. 1초짜리 리프트에는 맞지만
+// 0.2~0.3초짜리 빠른 동작에서는 동작 전체의 평균이 되어 최고 속도가 크게 낮게 나온다.
+// 그래서 rep 길이에 따라 평균 폭을 줄인다. 긴 rep 는 기존 계산 그대로다.
 function repPeak() {
-  const mv = repV.indexOf(Math.max.apply(null, repV));
-  const lo = Math.max(0, mv - CFG.PEAK_HW);
-  const hi = Math.min(repV.length, mv + CFG.PEAK_HW + 1);
-  const w  = repV.slice(lo, hi);
+  const v  = repV.length > 1 ? repV.slice(1) : repV;   // repReset() 이 넣는 시작용 0 은 제외
+  const hw = v.length >= CFG.PEAK_FULL_N ? CFG.PEAK_HW
+           : v.length >= CFG.PEAK_MID_N  ? 1 : 0;
+  const mv = v.indexOf(Math.max.apply(null, v));
+  const lo = Math.max(0, mv - hw);
+  const hi = Math.min(v.length, mv + hw + 1);
+  const w  = v.slice(lo, hi);
   return w.reduce((a, b) => a + b, 0) / w.length;
 }
 function repMean() {
