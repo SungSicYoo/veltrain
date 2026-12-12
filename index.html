@@ -172,7 +172,7 @@ body.batt-charging .batt-chip .bfill{animation:battpulse 1.8s ease-in-out infini
 .tog.sel{background:var(--acc);color:#0a0a00;font-weight:700;}
 .tog:disabled{opacity:.3;pointer-events:none;}
 
-.ctrl-row{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;}
+.ctrl-row{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;}
 
 .gearbtn{display:none;}
 #setWrap{display:contents;}
@@ -224,6 +224,8 @@ body.batt-charging .batt-chip .bfill{animation:battpulse 1.8s ease-in-out infini
   #setWrap .tgroup{width:100%;}
   #setWrap .tog{flex:1;}
   #setWrap .ctrl-row{margin-left:0;justify-content:flex-end;gap:8px;}
+  #setWrap .ctrl-row{flex-wrap:wrap;}
+  #setWrap .ctrl-row .sess-chip{flex:1 1 55%;max-width:none;text-align:left;}
 }
 
 /* 폰 가로(높이 ≤520px): 헤더·상태줄을 압축하고 차트를 접어 속도 숫자에 공간을 준다.
@@ -446,6 +448,42 @@ main{
   color:var(--ora);
 }
 
+/* ═══════════ ACCOUNT / SESSION / HISTORY ═══════════ */
+.ov{position:fixed;inset:0;background:var(--bg0);z-index:600;display:none;flex-direction:column;}
+.ov.show{display:flex;}
+.ov-body{flex:1;overflow:auto;padding:6px 20px 20px;width:100%;max-width:720px;margin:0 auto;}
+.ov-foot{flex-shrink:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg2);}
+.ov-err{min-height:20px;color:var(--ora);font-size:12px;text-align:center;margin:6px 0;font-family:'JetBrains Mono',monospace;}
+.ov input[type=text],.ov input[type=password],.wt-in{
+  background:var(--bg1);border:1px solid var(--line);border-radius:var(--r);color:var(--tx1);
+  font-family:inherit;font-size:16px;padding:11px 12px;width:100%;
+}
+.ov input:focus,.wt-in:focus{outline:none;border-color:var(--acc);}
+.fld{display:flex;flex-direction:column;gap:6px;margin:10px auto;max-width:340px;}
+.fld label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--tx3);text-transform:uppercase;}
+.btn-main{background:var(--acc-dim);border:1px solid var(--acc);color:var(--acc);font-size:14px;padding:11px 22px;min-height:44px;}
+.btn-main:hover{background:var(--acc);color:#0a0a00;}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 14px;}
+.pick-item{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);background:var(--bg1);overflow:hidden;}
+.pick-item.sel{border-color:var(--acc);}
+.pick-item .pk{flex:1;border:none;background:none;color:var(--tx1);font-size:15px;padding:14px 12px;text-align:left;min-height:48px;word-break:keep-all;}
+.pick-item .pk:hover{color:var(--acc);}
+.pick-item .del{border:none;border-left:1px solid var(--line-soft);background:none;color:var(--tx3);padding:0 12px;font-size:14px;}
+.pick-item .del:hover{color:var(--red);}
+.addrow{display:flex;gap:8px;max-width:420px;}
+.addrow input{flex:1;}
+.ov-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);text-align:center;margin:2px 0 10px;}
+.sess-chip{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:var(--line);color:var(--tx1);}
+.wt-wrap{display:flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);}
+.wt-in{width:68px;padding:6px 8px;font-size:14px;text-align:right;}
+.hist-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:11px 4px;border-bottom:1px solid var(--line-soft);}
+.hist-top{font-size:14px;color:var(--tx1);}
+.hist-top b{color:var(--acc);font-weight:700;}
+.hist-reps{grid-column:1/2;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3);word-break:break-all;}
+.hist-del{grid-row:1/3;grid-column:2/3;align-self:center;color:var(--tx3);border-color:transparent;}
+.hist-del:hover{color:var(--red);border-color:var(--red);}
+.hist-empty{text-align:center;color:var(--tx3);padding:40px 0;font-size:13px;}
+
 /* ═══════════ TOAST ═══════════ */
 #noser{
   display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
@@ -579,9 +617,12 @@ main{
         <div class="bicon"><div class="bfill"></div><span class="bolt">⚡</span></div>
         <div class="chip-txt"><b class="bpct">—</b><span class="bv"></span></div>
       </div>
+      <button class="sess-chip" id="sessChip" onclick="openSession()" title="종목·선수 선택 / 로그인">종목 · 선수 선택</button>
+      <label class="wt-wrap" id="wtWrap" title="이번 세트의 무게 (기록에 저장)"><input class="wt-in" id="wtInput" type="number" inputmode="decimal" min="0" max="1000" step="0.5" placeholder="0">kg</label>
+      <button class="ghost" id="histBtn" onclick="openHistory()" title="이 선수의 이 종목 기록 보기">기록</button>
       <button class="ghost" onclick="zeroLen()"  title="줄 길이 기준점을 지금 위치로 (단축키 Z)">Zero</button>
-      <button class="ghost" onclick="newSet()"   title="연결은 유지하고 rep·통계·차트만 비움 (단축키 N)">New Set</button>
-      <button class="ghost" onclick="location.reload()" title="페이지 새로고침 (연결 끊김)">Reset</button>
+      <button class="ghost" onclick="newSet()"   title="이번 세트를 기록에 저장하고 rep·통계·차트를 비움 (단축키 N)">New Set</button>
+      <button class="ghost" onclick="discardOnLeave=true;location.reload()" title="페이지 새로고침 (연결 끊김, 저장 안 된 세트는 버림)">Reset</button>
       <button class="danger" onclick="exitApp()">Exit</button>
     </div>
   </div>
@@ -661,6 +702,47 @@ main{
   <button class="conn-skip" onclick="closeConnect()">연결 없이 둘러보기 &nbsp;·&nbsp; Esc</button>
 </div>
 
+<!-- 로그인 → 종목 → 선수 선택 -->
+<div class="ov" id="sessOverlay">
+  <div class="conn-head"><h2 id="sessTitle">Sign in</h2><p id="sessSub"></p></div>
+  <div class="ov-body">
+    <div id="stepLogin">
+      <div class="fld"><label for="lgUser">아이디</label><input id="lgUser" type="text" autocomplete="username" autocapitalize="none" maxlength="20"></div>
+      <div class="fld"><label for="lgPass">비밀번호</label><input id="lgPass" type="password" autocomplete="current-password" maxlength="100"></div>
+      <div class="ov-err" id="lgErr"></div>
+      <div class="fld" style="flex-direction:row;justify-content:center;gap:8px">
+        <button class="btn-main" onclick="doLogin(false)">로그인</button>
+        <button onclick="doLogin(true)" style="min-height:44px;padding:11px 18px">새로 가입</button>
+      </div>
+      <div class="ov-sub" style="margin-top:14px">가입: 아이디 2~20자, 비밀번호 6자 이상. 가입하면 바로 로그인됩니다.</div>
+    </div>
+    <div id="stepExercise" style="display:none">
+      <div class="ov-sub">종목은 모든 사용자가 함께 씁니다</div>
+      <div class="pick" id="exList"></div>
+      <div class="addrow"><input id="exNew" type="text" maxlength="30" placeholder="새 종목 이름"><button onclick="addExercise()">추가</button></div>
+      <div class="ov-err" id="exErr"></div>
+    </div>
+    <div id="stepAthlete" style="display:none">
+      <div class="ov-sub">선수 목록은 이 계정에서만 보입니다</div>
+      <div class="pick" id="atList"></div>
+      <div class="addrow"><input id="atNew" type="text" maxlength="30" placeholder="새 선수 이름"><button onclick="addAthlete()">추가</button></div>
+      <div class="ov-err" id="atErr"></div>
+    </div>
+  </div>
+  <div class="ov-foot">
+    <button id="sessBack" onclick="sessStep('exercise')" style="display:none">← 종목 다시 선택</button>
+    <button id="sessLogout" onclick="doLogout()" style="display:none">로그아웃</button>
+    <button class="ghost" onclick="skipSession()">기록 없이 사용</button>
+  </div>
+</div>
+
+<!-- 선수 × 종목 기록 -->
+<div class="ov" id="histOverlay">
+  <div class="conn-head"><h2>Records</h2><p id="histSub"></p></div>
+  <div class="ov-body"><div id="histList"></div></div>
+  <div class="ov-foot"><button onclick="closeHistory()">닫기</button></div>
+</div>
+
 <div id="noser">
   <h2 id="noserTitle">Not supported</h2>
   <p id="noserMsg"></p>
@@ -681,7 +763,8 @@ function startApp() {
     }
   } catch(e) {}
   document.getElementById('startOverlay').style.display = 'none';
-  if (!connected && !bleConnected) openConnect();
+  // 로그인·종목·선수 선택을 먼저 하고, 끝나면 센서 연결 화면으로 간다
+  openSession(true);
 }
 
 function exitApp() {
@@ -992,6 +1075,8 @@ const repHist = [];
 const MAX_BARS = 20;
 
 function addBar(vel) {
+  if (!setReps.length) setMode0 = showMode === 1 ? 'peak' : 'mean';
+  setReps.push(vel);
   repHist.push({ vel, color: col(vel) });
   if (repHist.length > MAX_BARS) repHist.shift();
   sessN++; sessSum += vel;
@@ -1324,6 +1409,7 @@ function zeroLen() {
 
 // 연결은 그대로 두고 rep 카운트·세션 통계·차트만 비운다. 세트 사이에 쓴다.
 function newSet() {
+  saveSet();               // 이번 세트를 기록에 저장 (로그인 + 종목·선수 선택 시)
   repHist.length = 0; repCnt = 0;
   sessBest = null; sessSum = 0; sessN = 0; lastPeak = null;
   inLift = false; descN = 0; ascN = 0; candLen = null; peakEmitted = false;
@@ -1884,11 +1970,246 @@ document.getElementById('setWrap').addEventListener('click', e => {
   if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+    const id = e.target.id;
+    if (id === 'lgUser' || id === 'lgPass') doLogin(false);
+    else if (id === 'exNew') addExercise();
+    else if (id === 'atNew') addAthlete();
+    else if (id === 'wtInput') e.target.blur();
+  }
   if (e.key === 'Escape') {
+    closeHistory();
     closeConnect();
     document.getElementById('setWrap').classList.remove('open');
   }
 });
+
+// ════════════════════════════════
+//  ACCOUNT · EXERCISE · ATHLETE · RECORDS
+//  서버: /api (Cloudflare Pages Functions + D1). 로그인하지 않아도 측정은 그대로 된다.
+// ════════════════════════════════
+const API = '/api';
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} },
+  del(k)    { try { localStorage.removeItem(k); } catch(e) {} },
+};
+let acct = { token: LS.get('vt_token', null), user: LS.get('vt_user', null) };
+let sel  = LS.get('vt_sel', { exercise: null, athlete: null });   // {id,name} 둘
+let setReps = [], setMode0 = 'peak';      // 이번 세트의 rep 속도 (차트의 repHist 는 20개에서 잘리므로 따로 둔다)
+let discardOnLeave = false, sessAfterStart = false, sessSkipped = false;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, method, body) {
+  const opt = { method: method || 'GET', headers: {} };
+  if (acct.token) opt.headers.authorization = 'Bearer ' + acct.token;
+  if (body !== undefined) { opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(API + path, opt); }
+  catch(e) { throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인하세요.'); }
+  let data = null;
+  try { data = await res.json(); } catch(e) {}
+  if (res.status === 401 && acct.token && path !== '/login' && path !== '/signup') { setAcct(null, null); }
+  if (!res.ok) { const err = new Error((data && data.error) || ('오류 ' + res.status)); err.status = res.status; throw err; }
+  return data;
+}
+function setAcct(token, user) {
+  acct = { token, user };
+  if (token) { LS.set('vt_token', token); LS.set('vt_user', user); } else { LS.del('vt_token'); LS.del('vt_user'); }
+  updSessChip();
+}
+function setSel(exercise, athlete) {
+  sel = { exercise, athlete };
+  LS.set('vt_sel', sel);
+  if (typeof romClear === 'function') romClear();   // 바운스 필터가 있으면 기준 초기화
+  updSessChip();
+}
+function sessReady() { return !!(acct.token && sel.exercise && sel.athlete); }
+function updSessChip() {
+  const c = document.getElementById('sessChip');
+  c.textContent = sessReady() ? sel.exercise.name + ' · ' + sel.athlete.name
+                 : acct.token ? '종목 · 선수 선택' : '로그인 / 기록 저장';
+  document.getElementById('wtWrap').style.display  = sessReady() ? '' : 'none';
+  document.getElementById('histBtn').style.display = sessReady() ? '' : 'none';
+}
+
+// ── 화면 전환 ──
+function sessStep(step) {
+  document.getElementById('stepLogin').style.display    = step === 'login'    ? '' : 'none';
+  document.getElementById('stepExercise').style.display = step === 'exercise' ? '' : 'none';
+  document.getElementById('stepAthlete').style.display  = step === 'athlete'  ? '' : 'none';
+  document.getElementById('sessBack').style.display     = step === 'athlete'  ? '' : 'none';
+  document.getElementById('sessLogout').style.display   = step === 'login'    ? 'none' : '';
+  document.getElementById('sessTitle').textContent = step === 'login' ? 'Sign in' : step === 'exercise' ? 'Exercise' : 'Athlete';
+  document.getElementById('sessSub').textContent =
+    step === 'login' ? '로그인하면 선수별·종목별 기록이 저장됩니다'
+    : step === 'exercise' ? (acct.user ? acct.user.username + ' · 종목을 선택하세요' : '종목을 선택하세요')
+    : (pendingEx ? pendingEx.name + ' · 선수를 선택하세요' : '선수를 선택하세요');
+  if (step === 'exercise') loadExercises();
+  if (step === 'athlete')  loadAthletes();
+}
+let pendingEx = null;
+function openSession(fromStart) {
+  sessAfterStart = !!fromStart;
+  if (fromStart && sessSkipped) return finishSession();
+  saveSet();                                   // 선수·종목을 바꾸기 전에 지금 세트를 저장
+  pendingEx = sel.exercise;
+  document.getElementById('sessOverlay').classList.add('show');
+  sessStep(acct.token ? 'exercise' : 'login');
+}
+function finishSession() {
+  document.getElementById('sessOverlay').classList.remove('show');
+  updSessChip();
+  if (!connected && !bleConnected) openConnect();
+}
+function skipSession() { sessSkipped = true; finishSession(); }
+
+// ── 로그인 ──
+async function doLogin(signup) {
+  const u = document.getElementById('lgUser').value.trim(), p = document.getElementById('lgPass').value;
+  const errEl = document.getElementById('lgErr');
+  if (!u || !p) { errEl.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
+  errEl.textContent = signup ? '가입하는 중…' : '로그인하는 중…';
+  try {
+    const d = await api(signup ? '/signup' : '/login', 'POST', { username: u, password: p });
+    setAcct(d.token, d.user);
+    document.getElementById('lgPass').value = '';
+    errEl.textContent = '';
+    flushQueue();
+    sessStep('exercise');
+  } catch(e) { errEl.textContent = e.message; }
+}
+async function doLogout() {
+  try { await api('/logout', 'POST', {}); } catch(e) {}
+  setAcct(null, null); setSel(null, null);
+  sessStep('login');
+}
+
+// ── 종목 ──
+async function loadExercises() {
+  const box = document.getElementById('exList'), errEl = document.getElementById('exErr');
+  errEl.textContent = '';
+  try {
+    const d = await api('/exercises');
+    box.innerHTML = d.exercises.map((x) =>
+      `<div class="pick-item${sel.exercise && sel.exercise.id === x.id ? ' sel' : ''}"><button class="pk" data-id="${x.id}">${esc(x.name)}</button></div>`).join('')
+      || '<div class="hist-empty">등록된 종목이 없습니다</div>';
+    box.querySelectorAll('.pk').forEach((b) => b.onclick = () => pickExercise({ id: +b.dataset.id, name: b.textContent }));
+  } catch(e) { if (e.status === 401) return sessStep('login'); errEl.textContent = e.message; }
+}
+function pickExercise(x) { pendingEx = x; sessStep('athlete'); }
+async function addExercise() {
+  const inp = document.getElementById('exNew'), errEl = document.getElementById('exErr');
+  const name = inp.value.trim(); if (!name) return;
+  try { const d = await api('/exercises', 'POST', { name }); inp.value = ''; pickExercise(d.exercise); }
+  catch(e) { errEl.textContent = e.message; }
+}
+
+// ── 선수 ──
+async function loadAthletes() {
+  const box = document.getElementById('atList'), errEl = document.getElementById('atErr');
+  errEl.textContent = '';
+  try {
+    const d = await api('/athletes');
+    box.innerHTML = d.athletes.map((a) =>
+      `<div class="pick-item${sel.athlete && sel.athlete.id === a.id ? ' sel' : ''}"><button class="pk" data-id="${a.id}">${esc(a.name)}</button><button class="del" data-id="${a.id}" title="선수 삭제">✕</button></div>`).join('')
+      || '<div class="hist-empty">아래에서 선수를 추가하세요</div>';
+    box.querySelectorAll('.pk').forEach((b) => b.onclick = () => pickAthlete({ id: +b.dataset.id, name: b.textContent }));
+    box.querySelectorAll('.del').forEach((b) => b.onclick = () => delAthlete(+b.dataset.id, b.previousSibling.textContent));
+  } catch(e) { if (e.status === 401) return sessStep('login'); errEl.textContent = e.message; }
+}
+function pickAthlete(a) {
+  setSel(pendingEx, a);
+  finishSession();
+}
+async function addAthlete() {
+  const inp = document.getElementById('atNew'), errEl = document.getElementById('atErr');
+  const name = inp.value.trim(); if (!name) return;
+  try { await api('/athletes', 'POST', { name }); inp.value = ''; loadAthletes(); }
+  catch(e) { errEl.textContent = e.message; }
+}
+async function delAthlete(id, name) {
+  if (!confirm(`'${name}' 선수를 삭제할까요?\n이 선수의 모든 기록도 함께 삭제되며 되돌릴 수 없습니다.`)) return;
+  try {
+    await api('/athletes/' + id, 'DELETE');
+    if (sel.athlete && sel.athlete.id === id) setSel(sel.exercise, null);
+    loadAthletes();
+  } catch(e) { document.getElementById('atErr').textContent = e.message; }
+}
+
+// ── 기록 저장 ── 세트 단위. 전송에 실패하면 기기에 보관했다가 다음에 다시 보낸다.
+function saveSet() {
+  if (!setReps.length) return;
+  const reps = setReps.slice(); setReps = [];
+  if (!sessReady()) return;
+  const w = parseFloat(document.getElementById('wtInput').value);
+  const q = LS.get('vt_queue', []);
+  q.push({ athlete_id: sel.athlete.id, exercise_id: sel.exercise.id, weight_kg: isFinite(w) ? w : null,
+           mode: setMode0, reps, client_ts: Math.floor(Date.now() / 1000), user_id: acct.user && acct.user.id });
+  LS.set('vt_queue', q);
+  flushQueue(true);
+}
+let flushing = false;
+async function flushQueue(notify) {
+  if (flushing || !acct.token) return;
+  flushing = true;
+  try {
+    let q = LS.get('vt_queue', []), sent = 0;
+    while (q.length) {
+      const item = q[0];
+      if (item.user_id && acct.user && item.user_id !== acct.user.id) { q.shift(); LS.set('vt_queue', q); continue; }   // 다른 계정의 것
+      try { await api('/records', 'POST', item); sent++; }
+      catch(e) {
+        if (e.status === 400 || e.status === 404) { /* 선수·종목이 지워졌거나 잘못된 항목 → 버림 */ }
+        else { if (notify) showNoser('기록을 서버에 보내지 못했습니다. 기기에 보관했다가 다시 보냅니다.<br>' + esc(e.message), 'Not saved yet'); break; }
+      }
+      q = LS.get('vt_queue', []); q.shift(); LS.set('vt_queue', q);
+    }
+    if (sent && notify) showNoser(`${sel.athlete ? esc(sel.athlete.name) + ' · ' : ''}세트 ${sent}개를 기록에 저장했습니다.`, 'Saved', 'info');
+  } finally { flushing = false; }
+}
+// 창을 닫을 때 남은 세트를 보관한다 (Reset 버튼은 버림). 실제 전송은 다음 접속 때 flushQueue 가 한다.
+window.addEventListener('pagehide', () => {
+  if (discardOnLeave || !setReps.length || !sessReady()) return;
+  const w = parseFloat(document.getElementById('wtInput').value);
+  const q = LS.get('vt_queue', []);
+  q.push({ athlete_id: sel.athlete.id, exercise_id: sel.exercise.id, weight_kg: isFinite(w) ? w : null,
+           mode: setMode0, reps: setReps.slice(), client_ts: Math.floor(Date.now() / 1000), user_id: acct.user && acct.user.id });
+  LS.set('vt_queue', q); setReps = [];
+});
+
+// ── 기록 보기·삭제 ──
+function fmtDate(ts) {
+  const d = new Date(ts * 1000), z = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+async function openHistory() {
+  if (!sessReady()) return openSession();
+  document.getElementById('histOverlay').classList.add('show');
+  document.getElementById('histSub').textContent = sel.athlete.name + ' · ' + sel.exercise.name;
+  const box = document.getElementById('histList');
+  box.innerHTML = '<div class="hist-empty">불러오는 중…</div>';
+  try {
+    await flushQueue();
+    const d = await api(`/records?athlete=${sel.athlete.id}&exercise=${sel.exercise.id}`);
+    box.innerHTML = d.records.map((r) => `
+      <div class="hist-row">
+        <div class="hist-top">${fmtDate(r.created_at)} · ${r.weight_kg === null ? '무게 미입력' : r.weight_kg + ' kg'} · ${r.rep_count}회 ·
+          최고 <b>${r.best.toFixed(2)}</b> · 평균 ${r.avg.toFixed(2)} m/s <span style="color:var(--tx3)">(${r.mode === 'mean' ? 'mean' : 'peak'})</span></div>
+        <div class="hist-reps">${r.reps.map((v) => v.toFixed(2)).join('  ')}</div>
+        <button class="hist-del" data-id="${r.id}" title="이 기록 삭제">삭제</button>
+      </div>`).join('') || '<div class="hist-empty">아직 기록이 없습니다.<br>측정한 뒤 New Set 을 누르면 세트가 저장됩니다.</div>';
+    box.querySelectorAll('.hist-del').forEach((b) => b.onclick = () => delRecord(+b.dataset.id));
+  } catch(e) { box.innerHTML = `<div class="hist-empty">${esc(e.message)}</div>`; }
+}
+function closeHistory() { document.getElementById('histOverlay').classList.remove('show'); }
+async function delRecord(id) {
+  if (!confirm('이 기록을 삭제할까요? 되돌릴 수 없습니다.')) return;
+  try { await api('/records/' + id, 'DELETE'); openHistory(); }
+  catch(e) { showNoser(esc(e.message), 'Delete failed'); }
+}
+updSessChip();
+if (acct.token) api('/me').then(() => flushQueue()).catch(() => {});
 
 // ════════════════════════════════
 //  UI
